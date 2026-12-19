@@ -1,0 +1,84 @@
+# Parlour - Board Games
+
+A classic board game collection for Android, inspired by the vintage Hoyle game packs on old PCs. Six games on one well-worn parlour table: walnut and maple boards, green baize, brass lamps, a little chamber music, and a witty rival across the table.
+
+[**⬇ Download the latest APK**](https://github.com/sf49ers64/Parlour-Games/releases/latest)
+
+Requires Android 7.0 or later.
+
+---
+
+## The games
+
+| Game | Style | Goal |
+|------|-------|------|
+| **Checkers** | American draughts | Jumps are mandatory and multi-jumps chain together. Reach the far row to crown a King. |
+| **Reversi** | Classic Othello | Outflank your opponent's discs to flip them. Whoever holds the most discs when the board fills wins. |
+| **Four in a Row** | Vertical drop tactics | Drop discs into a 7×6 frame and be first to line up four across, down or diagonally. |
+| **Backgammon** | Race and hit | Roll the dice, build points, hit blots and bear off all 15 checkers first. |
+| **Yahtzee** | Five-dice scorecard | Three rolls a turn to chase straights, full houses and 50-point Yahtzees across 13 rounds. |
+| **Chess** | The royal game | Full rules: castling, en passant, promotion, checkmate, stalemate and draws. |
+
+Every game has its full rules built into the app.
+
+## Features
+
+- **Play a rival or a friend.** Take on the computer or pass the device back and forth for two players.
+- **Three rivals.** Capt. Redbeard (Novice), Lady Evelyn (Club) and Prof. Barnaby (Master) each play at their own level and keep up a running commentary. You can set the difficulty yourself too.
+- **Hints and undo.** Ask for a suggested move at any time, and take moves back.
+- **Original soundtrack.** Seven pieces, from the Grand Parlour Overture to Brass Lamp Swing. Shuffle them or pin a favourite.
+- **Make it yours.** Four table finishes (Emerald Baize, Crimson Velvet, Admiralty Navy, Walnut Study), Evening Parlour lighting, board coordinates, haptics, and separate music and sound-effect controls.
+- **No ads, no account, no internet needed.**
+
+## Installing
+
+1. Download `Parlour-Games-vX.Y.apk` from the [latest release](https://github.com/sf49ers64/Parlour-Games/releases/latest).
+2. Open it on your device. If Android asks, allow your browser or file manager to install unknown apps.
+
+New releases install over the old one and keep your settings.
+
+## Built with AI
+
+Parlour - Board Games was made with the help of AI, and I'd rather say so plainly:
+
+- **Gemini** (Google AI Studio) generated the original app's code: the six game engines, the interface and the rivals' dialogue.
+- **Claude** (Anthropic) reviewed the code, fixed the bugs listed under "What's new in 8.0", added tests, and set up the automatic release workflow and this README.
+- **sf49ers64** came up with the idea, directed the work, tested the app on real devices and decides what ships.
+
+## Building from source
+
+Built with Kotlin and Jetpack Compose. You'll need JDK 21 and the Android SDK (platform 36.1).
+
+```sh
+./gradlew assembleDebug
+```
+
+The APK lands in `app/build/outputs/apk/debug/`.
+
+The debug build is signed with `debug.keystore` in the project root, which isn't kept in this repository. Put your own there before building (Android Studio can create one, or use `keytool`).
+
+## Publishing a release
+
+Releases are built and published automatically by GitHub Actions:
+
+1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`.
+2. Push to `main`.
+
+About five minutes later, a release called `v<versionName>` appears with the signed APK attached. Pushes that don't change the version are skipped. You can also start a build from the **Actions** tab with **Run workflow**.
+
+The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
+
+## What's new in 8.0
+
+- Backgammon now follows the full dice rule: use both dice whenever you can, and the larger one if only one fits. The computer plays by it too.
+- Chess games end in a draw by threefold repetition or the fifty-move rule, and Checkers games end in a draw after 40 moves each with no capture or advance. Games against the computer can no longer go on forever.
+- The computer no longer walks into a stalemate when it's ahead.
+- Yahtzee supports the Joker rule: an extra Yahtzee scores as a full house or straight once its matching number box is filled.
+- Hints can no longer undo a move you made while the hint was being worked out.
+- In Backgammon, undo works within your turn but can't take you back to before your roll.
+- Pass & Play games no longer count as losses in your record against the rivals.
+- Switching between vs. Rival and Pass & Play during a game takes effect straight away.
+- The app asks before you leave a game in progress.
+- Match setup is still reachable with rival banter turned off.
+- Sound effects no longer slow down the computer's thinking, and the music volume slider saves once you let go.
+- "Parlor" is now spelled "Parlour" throughout the app.
