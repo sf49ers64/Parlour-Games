@@ -138,9 +138,6 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch { preferencesRepository.setSelectedRival(rival) }
     }
 
-    fun setDifficulty(difficulty: Difficulty) {
-        viewModelScope.launch { preferencesRepository.setDifficulty(difficulty) }
-    }
 
     fun setPlayMode(mode: PlayMode) {
         viewModelScope.launch { preferencesRepository.setPlayMode(mode) }

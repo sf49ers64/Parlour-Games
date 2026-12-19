@@ -374,7 +374,6 @@ fun ActiveGameTableScreen(
             QuickMatchSetupSheet(
                 uiState = uiState,
                 onSelectMode = { viewModel.changePlayModeAndRestart(it) },
-                onSelectDifficulty = { viewModel.setDifficulty(it) },
                 onSelectRival = { viewModel.setSelectedRival(it) },
                 onToggleMusic = { viewModel.setMusicEnabled(it) },
                 onToggleSfx = { viewModel.setSfxEnabled(it) },
@@ -661,7 +660,6 @@ private fun MatchOutcomeCard(
 private fun QuickMatchSetupSheet(
     uiState: ParlorUiState,
     onSelectMode: (PlayMode) -> Unit,
-    onSelectDifficulty: (Difficulty) -> Unit,
     onSelectRival: (RivalId) -> Unit,
     onToggleMusic: (Boolean) -> Unit,
     onToggleSfx: (Boolean) -> Unit,
@@ -720,32 +718,14 @@ private fun QuickMatchSetupSheet(
         }
 
         if (settings.playMode == PlayMode.VS_RIVAL) {
-            Text("Rival Skill", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Difficulty.entries.forEach { diff ->
-                    FilterChip(
-                        selected = settings.difficulty == diff,
-                        onClick = { onSelectDifficulty(diff) },
-                        modifier = Modifier.weight(1f),
-                        label = { Text(diff.label) }
-                    )
-                }
-            }
-
             Text("Opponent Across the Table", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 RivalId.entries.forEach { rival ->
-                    FilterChip(
+                    RivalLevelChip(
+                        rival = rival,
                         selected = settings.selectedRivalId == rival,
                         onClick = { onSelectRival(rival) },
-                        modifier = Modifier.weight(1f),
-                        label = {
-                            Text(
-                                text = rival.displayName.substringAfter(" "),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
+                        modifier = Modifier.weight(1f)
                     )
                 }
             }

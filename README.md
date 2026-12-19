@@ -24,7 +24,7 @@ Every game has its full rules built into the app.
 ## Features
 
 - **Play a rival or a friend.** Take on the computer or pass the device back and forth for two players.
-- **Three rivals.** Capt. Redbeard (Novice), Lady Evelyn (Club) and Prof. Barnaby (Master) each play at their own level and keep up a running commentary. You can set the difficulty yourself too.
+- **Three rivals, three levels.** Pick your opponent and you pick the difficulty: Capt. Redbeard plays at Novice, Lady Evelyn at Club and Prof. Barnaby at Master, each with a running commentary.
 - **Hints and undo.** Ask for a suggested move at any time, and take moves back.
 - **Original soundtrack.** Seven pieces, from the Grand Parlour Overture to Brass Lamp Swing. Shuffle them or pin a favourite.
 - **Make it yours.** Four table finishes (Emerald Baize, Crimson Velvet, Admiralty Navy, Walnut Study), Evening Parlour lighting, board coordinates, haptics, and separate music and sound-effect controls.
@@ -67,6 +67,12 @@ Releases are built and published automatically by GitHub Actions:
 About five minutes later, a release called `v<versionName>` appears with the signed APK attached. Pushes that don't change the version are skipped. You can also start a build from the **Actions** tab with **Run workflow**.
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
+
+## What's new in 8.1
+
+- Choosing a rival now sets the difficulty: Redbeard is Novice, Evelyn is Club and Barnaby is Master. The skill picker is replaced by a rival picker styled like Parlour - Solitaire's mentor picker, with each rival's level in brackets under their name.
+- The bottom bar slides away while you scroll down and comes back as soon as you scroll up.
+- Cleaner game cabinet: the yellow play buttons are gone. Tap any game card to play.
 
 ## What's new in 8.0
 

@@ -49,13 +49,13 @@ class ParlorPreferencesRepository(private val context: Context) {
     }
 
     val settingsFlow: Flow<ParlorSettings> = context.parlorDataStore.data.map { prefs ->
+        val rival = RivalId.fromId(prefs[Keys.SELECTED_RIVAL] ?: RivalId.DUCHESS.id)
         ParlorSettings(
             darkParlorMode = prefs[Keys.DARK_PARLOR] ?: true,
             tableFinishId = prefs[Keys.TABLE_FINISH] ?: "emerald",
-            selectedRivalId = RivalId.fromId(prefs[Keys.SELECTED_RIVAL] ?: RivalId.DUCHESS.id),
-            difficulty = runCatching {
-                Difficulty.valueOf(prefs[Keys.DIFFICULTY] ?: Difficulty.CLUB.name)
-            }.getOrDefault(Difficulty.CLUB),
+            selectedRivalId = rival,
+            // Each rival plays at one fixed level: Redbeard Novice, Evelyn Club, Barnaby Master.
+            difficulty = rival.defaultDifficulty,
             playMode = runCatching {
                 PlayMode.valueOf(prefs[Keys.PLAY_MODE] ?: PlayMode.VS_RIVAL.name)
             }.getOrDefault(PlayMode.VS_RIVAL),
@@ -82,10 +82,6 @@ class ParlorPreferencesRepository(private val context: Context) {
             it[Keys.SELECTED_RIVAL] = rival.id
             it[Keys.DIFFICULTY] = rival.defaultDifficulty.name
         }
-    }
-
-    suspend fun setDifficulty(difficulty: Difficulty) {
-        context.parlorDataStore.edit { it[Keys.DIFFICULTY] = difficulty.name }
     }
 
     suspend fun setPlayMode(mode: PlayMode) {

@@ -5,6 +5,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -15,7 +18,16 @@ import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -150,26 +162,46 @@ private fun ParlorHallScaffold(
                 )
             }
         } else {
+            // Hide the bottom bar while scrolling down, bring it back on any scroll up.
+            var bottomBarVisible by remember { mutableStateOf(true) }
+            val hideOnScroll = remember {
+                object : NestedScrollConnection {
+                    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                        if (available.y < -4f) bottomBarVisible = false
+                        else if (available.y > 4f) bottomBarVisible = true
+                        return Offset.Zero
+                    }
+                }
+            }
+            LaunchedEffect(uiState.selectedTab) { bottomBarVisible = true }
+
             Scaffold(
+                modifier = Modifier.nestedScroll(hideOnScroll),
                 contentWindowInsets = WindowInsets.safeDrawing,
                 bottomBar = {
-                    NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surface
+                    AnimatedVisibility(
+                        visible = bottomBarVisible,
+                        enter = expandVertically(expandFrom = Alignment.Top),
+                        exit = shrinkVertically(shrinkTowards = Alignment.Top)
                     ) {
-                        parlorNavItems.forEach { item ->
-                            val selected = uiState.selectedTab == item.tab
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = { viewModel.selectTab(item.tab) },
-                                icon = {
-                                    Icon(
-                                        imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
-                                        contentDescription = stringResource(item.labelRes)
-                                    )
-                                },
-                                label = { Text(stringResource(item.labelRes)) },
-                                modifier = Modifier.testTag("nav_${item.tab.name.lowercase()}")
-                            )
+                        NavigationBar(
+                            containerColor = MaterialTheme.colorScheme.surface
+                        ) {
+                            parlorNavItems.forEach { item ->
+                                val selected = uiState.selectedTab == item.tab
+                                NavigationBarItem(
+                                    selected = selected,
+                                    onClick = { viewModel.selectTab(item.tab) },
+                                    icon = {
+                                        Icon(
+                                            imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
+                                            contentDescription = stringResource(item.labelRes)
+                                        )
+                                    },
+                                    label = { Text(stringResource(item.labelRes)) },
+                                    modifier = Modifier.testTag("nav_${item.tab.name.lowercase()}")
+                                )
+                            }
                         }
                     }
                 }
@@ -204,7 +236,7 @@ private fun ParlorTabBody(
                 onPlayGame = { viewModel.startGame(it) },
                 onOpenRivals = { viewModel.selectTab(ParlorTab.RIVALS) },
                 onSelectPlayMode = { viewModel.setPlayMode(it) },
-                onSelectDifficulty = { viewModel.setDifficulty(it) }
+                onSelectRival = { viewModel.setSelectedRival(it) }
             )
             ParlorTab.RIVALS -> RivalsGalleryScreen(
                 uiState = uiState,

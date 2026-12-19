@@ -42,10 +42,8 @@ import com.example.ui.theme.*
 @Composable
 fun ParlorHeroBanner(
     selectedRival: RivalId,
-    difficulty: Difficulty,
     playMode: PlayMode,
     totalTally: SessionTally,
-    onQuickPlayChess: () -> Unit,
     onChangeRival: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -145,7 +143,7 @@ fun ParlorHeroBanner(
                         )
                         Text(
                             text = if (playMode == PlayMode.VS_RIVAL) {
-                                "Table set against ${selectedRival.displayName} (${difficulty.label})"
+                                "Table set against ${selectedRival.displayName} (${selectedRival.defaultDifficulty.label})"
                             } else {
                                 "Local Pass & Play table ready for two players"
                             },
@@ -158,27 +156,6 @@ fun ParlorHeroBanner(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Button(
-                            onClick = onQuickPlayChess,
-                            modifier = Modifier
-                                .heightIn(min = 44.dp)
-                                .testTag("hero_quick_play_button"),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = BrassGold,
-                                contentColor = ParlorEspresso
-                            ),
-                            shape = RoundedCornerShape(14.dp),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.PlayArrow,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(Modifier.width(4.dp))
-                            Text("Play ${selectedRival.signatureGame.title}", style = MaterialTheme.typography.labelLarge)
-                        }
-
                         Surface(
                             modifier = Modifier
                                 .heightIn(min = 44.dp)
@@ -317,20 +294,6 @@ fun GameCabinetCard(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Surface(
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = CircleShape,
-                    modifier = Modifier.size(32.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.PlayArrow,
-                            contentDescription = "Play ${game.title}",
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
             }
         }
     }

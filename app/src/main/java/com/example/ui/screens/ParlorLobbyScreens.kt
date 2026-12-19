@@ -19,6 +19,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,7 +53,7 @@ fun ParlorCabinetScreen(
     onPlayGame: (BoardGameType) -> Unit,
     onOpenRivals: () -> Unit,
     onSelectPlayMode: (PlayMode) -> Unit,
-    onSelectDifficulty: (Difficulty) -> Unit,
+    onSelectRival: (RivalId) -> Unit,
     modifier: Modifier = Modifier
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -61,10 +68,8 @@ fun ParlorCabinetScreen(
             item(span = { GridItemSpan(columns) }) {
                 ParlorHeroBanner(
                     selectedRival = uiState.settings.selectedRivalId,
-                    difficulty = uiState.settings.difficulty,
                     playMode = uiState.settings.playMode,
                     totalTally = uiState.totalTally,
-                    onQuickPlayChess = { onPlayGame(uiState.settings.selectedRivalId.signatureGame) },
                     onChangeRival = onOpenRivals
                 )
             }
@@ -72,9 +77,9 @@ fun ParlorCabinetScreen(
             item(span = { GridItemSpan(columns) }) {
                 QuickTableSettingsStrip(
                     playMode = uiState.settings.playMode,
-                    difficulty = uiState.settings.difficulty,
+                    selectedRival = uiState.settings.selectedRivalId,
                     onSelectPlayMode = onSelectPlayMode,
-                    onSelectDifficulty = onSelectDifficulty
+                    onSelectRival = onSelectRival
                 )
             }
 
@@ -117,9 +122,9 @@ fun ParlorCabinetScreen(
 @Composable
 private fun QuickTableSettingsStrip(
     playMode: PlayMode,
-    difficulty: Difficulty,
+    selectedRival: RivalId,
     onSelectPlayMode: (PlayMode) -> Unit,
-    onSelectDifficulty: (Difficulty) -> Unit
+    onSelectRival: (RivalId) -> Unit
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -163,36 +168,133 @@ private fun QuickTableSettingsStrip(
             }
 
             if (playMode == PlayMode.VS_RIVAL) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text(
+                        text = "Parlour Rival Across the Table",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = "${selectedRival.displayName} · ${selectedRival.title}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "Skill:",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Difficulty.entries.forEach { level ->
-                        val selected = level == difficulty
-                        FilterChip(
-                            selected = selected,
-                            onClick = { onSelectDifficulty(level) },
+                    RivalId.entries.forEach { rival ->
+                        RivalLevelChip(
+                            rival = rival,
+                            selected = rival == selectedRival,
+                            onClick = { onSelectRival(rival) },
                             modifier = Modifier
                                 .weight(1f)
-                                .testTag("difficulty_chip_${level.name.lowercase()}"),
-                            label = {
-                                Text(
-                                    text = level.label,
-                                    style = MaterialTheme.typography.labelMedium
-                                )
-                            }
+                                .testTag("rival_chip_${rival.id}")
                         )
                     }
                 }
             }
         }
     }
+}
+
+/**
+ * Rival picker tile, matching the mentor picker in Parlour - Solitaire: round portrait, short name,
+ * and the rival's difficulty in parentheses underneath, e.g. "Redbeard / (Novice)".
+ */
+@Composable
+fun RivalLevelChip(
+    rival: RivalId,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier
+            .heightIn(min = 52.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(14.dp),
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer
+        else MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.65f),
+        border = BorderStroke(
+            width = if (selected) 1.6.dp else 1.dp,
+            color = if (selected) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.outlineVariant
+        )
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Image(
+                painter = painterResource(rival.portraitRes),
+                contentDescription = rival.displayName,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .border(1.dp, BrassGold, CircleShape)
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                FitWidthText(
+                    text = rival.displayName.substringAfter(" "),
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                    ),
+                    color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
+                    else MaterialTheme.colorScheme.onSurface
+                )
+                FitWidthText(
+                    text = "(${rival.defaultDifficulty.label})",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (selected) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+/**
+ * One-line text that steps its font size down until it fits the width instead of cutting off
+ * with "…" (so "Redbeard" stays whole on narrow screens or with a large system font).
+ */
+@Composable
+private fun FitWidthText(
+    text: String,
+    style: TextStyle,
+    color: Color,
+    minScale: Float = 0.7f
+) {
+    var scale by remember(text, style) { mutableFloatStateOf(1f) }
+    var ready by remember(text, style) { mutableStateOf(false) }
+    Text(
+        text = text,
+        style = style.copy(fontSize = style.fontSize * scale),
+        color = color,
+        maxLines = 1,
+        softWrap = false,
+        modifier = Modifier.drawWithContent { if (ready) drawContent() },
+        onTextLayout = { result ->
+            if (result.didOverflowWidth && scale > minScale) {
+                scale = (scale - 0.05f).coerceAtLeast(minScale)
+            } else {
+                ready = true
+            }
+        }
+    )
 }
 
 @Composable
@@ -280,7 +382,12 @@ fun RivalsGalleryScreen(
                                 }
                             }
                             Text(
-                                text = "${rival.title} · ${rival.defaultDifficulty.label} Tier",
+                                text = "(${rival.defaultDifficulty.label})",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = rival.title,
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary
                             )
