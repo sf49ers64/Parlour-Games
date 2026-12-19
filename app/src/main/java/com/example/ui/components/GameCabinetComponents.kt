@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -90,34 +89,9 @@ fun ParlorHeroBanner(
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Surface(
-                        color = tableFinish.feltBottom.copy(alpha = 0.9f),
-                        shape = RoundedCornerShape(50),
-                        border = BorderStroke(1.dp, tableFinish.brassTrim.copy(alpha = 0.7f))
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.AutoAwesome,
-                                contentDescription = null,
-                                tint = BrassGoldBright,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Text(
-                                text = "6-IN-1 CLASSIC EDITION",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = WarmIvory,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-
                     if (totalTally.played > 0) {
                         Surface(
                             color = Color(0xCC241914),

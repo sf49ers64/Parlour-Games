@@ -68,6 +68,10 @@ About five minutes later, a release called `v<versionName>` appears with the sig
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
 
+## What's new in 8.2
+
+- A cleaner main menu: the "6-in-1 Classic Edition" badge is gone from the banner.
+
 ## What's new in 8.1
 
 - Choosing a rival now sets the difficulty: Redbeard is Novice, Evelyn is Club and Barnaby is Master. The skill picker is replaced by a rival picker styled like Parlour - Solitaire's mentor picker, with each rival's level in brackets under their name.

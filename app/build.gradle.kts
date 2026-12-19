@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.parlorclassics.hvkmrz"
     minSdk = 24
     targetSdk = 36
-    versionCode = 9
-    versionName = "8.1"
+    versionCode = 10
+    versionName = "8.2"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
