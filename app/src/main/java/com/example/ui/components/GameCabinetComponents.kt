@@ -30,6 +30,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.TextStyle
 import com.example.R
 import com.example.model.BoardGameType
 import com.example.model.Difficulty
@@ -43,7 +47,6 @@ fun ParlorHeroBanner(
     selectedRival: RivalId,
     playMode: PlayMode,
     totalTally: SessionTally,
-    onChangeRival: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val tableFinish = LocalTableFinish.current
@@ -124,43 +127,6 @@ fun ParlorHeroBanner(
                             style = MaterialTheme.typography.bodyMedium,
                             color = WarmSand
                         )
-                    }
-
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Surface(
-                            modifier = Modifier
-                                .heightIn(min = 44.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .clickable(onClick = onChangeRival)
-                                .testTag("hero_change_rival_chip"),
-                            color = Color(0xCC241914),
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, WarmIvory.copy(alpha = 0.28f))
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Image(
-                                    painter = painterResource(selectedRival.portraitRes),
-                                    contentDescription = stringResource(R.string.cd_rival_portrait),
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .size(28.dp)
-                                        .clip(CircleShape)
-                                        .border(1.dp, BrassGold, CircleShape)
-                                )
-                                Text(
-                                    text = "Rivals",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = WarmIvory
-                                )
-                            }
-                        }
                     }
                 }
             }
@@ -278,6 +244,7 @@ fun MiniGameEmblemCanvas(
     game: BoardGameType,
     modifier: Modifier = Modifier
 ) {
+    val textMeasurer = rememberTextMeasurer()
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
@@ -405,8 +372,13 @@ fun MiniGameEmblemCanvas(
                 val r = ptW * 0.34f
                 drawCircle(PieceIvory, r, Offset(bx + pad + ptW * 0.5f, by + pad + r + 2f))
                 drawCircle(PieceIvory, r, Offset(bx + pad + ptW * 0.5f, by + pad + r * 2.8f + 2f))
-                drawCircle(PieceCrimson, r, Offset(bx + pad + halfW + barW + ptW * 2.5f, by + pad + innerH - r - 2f))
-                drawCircle(PieceCrimson, r, Offset(bx + pad + halfW + barW + ptW * 2.5f, by + pad + innerH - r * 2.8f - 2f))
+                for (c in listOf(
+                    Offset(bx + pad + halfW + barW + ptW * 2.5f, by + pad + innerH - r - 2f),
+                    Offset(bx + pad + halfW + barW + ptW * 2.5f, by + pad + innerH - r * 2.8f - 2f)
+                )) {
+                    drawCircle(PieceObsidian, r, c)
+                    drawCircle(PieceObsidianSheen, r, c, style = Stroke(width = 1.2f))
+                }
                 drawCircle(PieceIvory, r, Offset(bx + pad + halfW + barW + ptW * 0.5f, by + pad + innerH - r - 2f))
             }
             BoardGameType.YAHTZEE -> {
@@ -463,6 +435,8 @@ fun MiniGameEmblemCanvas(
                 }
             }
             BoardGameType.CHESS -> {
+                // Same 4x4 walnut-and-maple board and piece spots as the Checkers picture,
+                // with chess pieces drawn the same way as the real chess board.
                 val cell = s / 4f
                 for (r in 0..3) {
                     for (c in 0..3) {
@@ -473,27 +447,29 @@ fun MiniGameEmblemCanvas(
                         )
                     }
                 }
-                // Stylized golden chess crown emblem
-                val cx = w / 2f
-                val cy = h / 2f
-                val crown = Path().apply {
-                    moveTo(cx - s * 0.26f, cy + s * 0.18f)
-                    lineTo(cx - s * 0.30f, cy - s * 0.14f)
-                    lineTo(cx - s * 0.10f, cy + s * 0.02f)
-                    lineTo(cx, cy - s * 0.22f)
-                    lineTo(cx + s * 0.10f, cy + s * 0.02f)
-                    lineTo(cx + s * 0.30f, cy - s * 0.14f)
-                    lineTo(cx + s * 0.26f, cy + s * 0.18f)
-                    close()
+                fun piece(glyph: String, white: Boolean, col: Int, row: Int) {
+                    val center = Offset(left + cell * (col + 0.5f), top + cell * (row + 0.5f))
+                    val fontSize = (cell * 1.08f / density).sp
+                    fun draw(color: Color, sizeBoost: Float, dx: Float, dy: Float) {
+                        val layout = textMeasurer.measure(
+                            text = glyph,
+                            style = TextStyle(color = color, fontSize = fontSize * sizeBoost)
+                        )
+                        drawText(
+                            textLayoutResult = layout,
+                            topLeft = Offset(
+                                center.x - layout.size.width / 2f + dx,
+                                center.y - layout.size.height / 2f + dy
+                            )
+                        )
+                    }
+                    draw(Color.Black.copy(alpha = 0.45f), 1f, 1.5f, 2.5f)          // shadow
+                    if (white) draw(Color(0xFF3A2414), 1.06f, 0f, 0f)               // rim
+                    draw(if (white) PieceIvory else Color(0xFF1A1614), 1f, 0f, 0f)
                 }
-                drawPath(crown, color = ParlorEspresso.copy(alpha = 0.55f))
-                drawPath(crown, color = BrassGoldBright)
-                drawRoundRect(
-                    color = BrassGold,
-                    topLeft = Offset(cx - s * 0.28f, cy + s * 0.20f),
-                    size = Size(s * 0.56f, s * 0.09f),
-                    cornerRadius = CornerRadius(4f, 4f)
-                )
+                piece("\u265B", white = false, col = 1, row = 0) // queen, where checkers has its dark piece
+                piece("\u265A", white = true, col = 2, row = 2)  // king, where checkers has its crowned king
+                piece("\u265E", white = true, col = 0, row = 3)  // knight
             }
         }
     }

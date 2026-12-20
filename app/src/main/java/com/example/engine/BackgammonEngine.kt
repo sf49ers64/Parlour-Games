@@ -99,7 +99,7 @@ object BackgammonEngine {
         val legal = legalMoves(rolled)
         if (legal.isEmpty()) {
             val nextTurn = opponent(state.turn)
-            val who = if (state.turn == BackgammonColor.WHITE) "Ivory" else "Crimson"
+            val who = if (state.turn == BackgammonColor.WHITE) "Ivory" else "Obsidian"
             return rolled.copy(
                 remainingDice = emptyList(),
                 turn = nextTurn,
@@ -314,7 +314,7 @@ object BackgammonEngine {
             val winNote = if (outcome == MatchOutcome.PLAYER_ONE_WIN) {
                 "Ivory bears off all 15 checkers and wins!"
             } else {
-                "Crimson bears off all 15 checkers and wins!"
+                "Obsidian bears off all 15 checkers and wins!"
             }
             return BackgammonStepResult(
                 state = candidate.copy(statusNote = winNote),
@@ -330,7 +330,7 @@ object BackgammonEngine {
         if (candidate.remainingDice.isEmpty() || moreMoves.isEmpty()) {
             val nextTurn = opponent(state.turn)
             val blockedSuffix = if (candidate.remainingDice.isNotEmpty()) " (no legal moves left)" else ""
-            val nextLabel = if (nextTurn == BackgammonColor.WHITE) "Ivory" else "Crimson"
+            val nextLabel = if (nextTurn == BackgammonColor.WHITE) "Ivory" else "Obsidian"
             val note = when {
                 didHit -> "Blot hit!$blockedSuffix — $nextLabel to roll"
                 didBearOff -> "Checker borne off!$blockedSuffix — $nextLabel to roll"

@@ -470,7 +470,7 @@ fun BackgammonBoardView(
                     )
                 }
 
-                // Draw borne-off stacked slices in tray (Crimson top half, White bottom half)
+                // Draw borne-off stacked slices in tray (Obsidian top half, Ivory bottom half)
                 drawBorneOffRack(
                     count = state.crimsonBorneOff,
                     isWhite = false,
@@ -652,9 +652,9 @@ private fun DrawScope.drawBackgammonChecker(
     isWhite: Boolean,
     isHighlighted: Boolean
 ) {
-    val mainColor = if (isWhite) PieceIvory else PieceCrimson
-    val darkEdge = if (isWhite) PieceIvoryShade else PieceCrimsonDark
-    val sheen = if (isWhite) Color.White else Color(0xFFEC7A7A)
+    val mainColor = if (isWhite) PieceIvory else PieceObsidian
+    val darkEdge = if (isWhite) PieceIvoryShade else PieceObsidianEdge
+    val sheen = if (isWhite) Color.White else PieceObsidianSheen
 
     drawCircle(
         color = Color.Black.copy(alpha = 0.38f),
@@ -699,8 +699,8 @@ private fun DrawScope.drawBorneOffRack(
     if (count <= 0) return
     val slotH = (height / 16f).coerceAtLeast(3.5f)
     val chipH = (slotH * 0.78f).coerceAtLeast(2.5f)
-    val mainColor = if (isWhite) PieceIvory else PieceCrimson
-    val rimColor = if (isWhite) PieceIvoryShade else PieceCrimsonDark
+    val mainColor = if (isWhite) PieceIvory else PieceObsidian
+    val rimColor = if (isWhite) PieceIvoryShade else PieceObsidianHighlight
 
     for (i in 0 until count.coerceAtMost(15)) {
         val y = if (fromTop) {

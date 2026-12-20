@@ -697,7 +697,11 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
                 return@launch
             }
 
-            delay(460L)
+            // In Four in a Row, wait for the player's disc to finish falling before replying.
+            val pause = (initialActive as? ActiveBoardState.FourInARow)?.data?.lastMove
+                ?.let { FourInARowEngine.dropMillis(it.row) + 250L }
+                ?: 460L
+            delay(maxOf(460L, pause))
             val currentActive = _uiState.value.activeBoard ?: return@launch
             if (currentActive.outcome != MatchOutcome.ONGOING || !isRivalTurn(currentActive)) {
                 _uiState.update { it.copy(isRivalThinking = false) }

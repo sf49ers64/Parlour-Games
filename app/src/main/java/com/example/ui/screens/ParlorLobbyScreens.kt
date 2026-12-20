@@ -5,6 +5,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -51,7 +53,6 @@ import com.example.viewmodel.ParlorUiState
 fun ParlorCabinetScreen(
     uiState: ParlorUiState,
     onPlayGame: (BoardGameType) -> Unit,
-    onOpenRivals: () -> Unit,
     onSelectPlayMode: (PlayMode) -> Unit,
     onSelectRival: (RivalId) -> Unit,
     modifier: Modifier = Modifier
@@ -69,8 +70,7 @@ fun ParlorCabinetScreen(
                 ParlorHeroBanner(
                     selectedRival = uiState.settings.selectedRivalId,
                     playMode = uiState.settings.playMode,
-                    totalTally = uiState.totalTally,
-                    onChangeRival = onOpenRivals
+                    totalTally = uiState.totalTally
                 )
             }
 
@@ -142,27 +142,13 @@ private fun QuickTableSettingsStrip(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 PlayMode.entries.forEach { mode ->
-                    val selected = mode == playMode
-                    FilterChip(
-                        selected = selected,
+                    PlayModeTile(
+                        mode = mode,
+                        selected = mode == playMode,
                         onClick = { onSelectPlayMode(mode) },
                         modifier = Modifier
                             .weight(1f)
-                            .heightIn(min = 44.dp)
-                            .testTag("mode_chip_${mode.name.lowercase()}"),
-                        label = {
-                            Text(
-                                text = mode.label,
-                                style = MaterialTheme.typography.labelLarge
-                            )
-                        },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = if (mode == PlayMode.VS_RIVAL) Icons.Rounded.SmartToy else Icons.Rounded.Groups,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
+                            .testTag("mode_chip_${mode.name.lowercase()}")
                     )
                 }
             }
@@ -204,6 +190,52 @@ private fun QuickTableSettingsStrip(
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * vs. Rival / Pass & Play button. A plain tile rather than a Material FilterChip: the chip drew
+ * its state highlight only behind the label, which showed as a box inside the button on devices.
+ * Here the whole tile is the button and the selected colour fills all of it.
+ */
+@Composable
+fun PlayModeTile(
+    mode: PlayMode,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val shape = RoundedCornerShape(12.dp)
+    Surface(
+        modifier = modifier
+            .heightIn(min = 44.dp)
+            .clip(shape)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        shape = shape,
+        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+        border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(
+                imageVector = if (mode == PlayMode.VS_RIVAL) Icons.Rounded.SmartToy else Icons.Rounded.Groups,
+                contentDescription = null,
+                tint = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+                else MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp)
+            )
+            Text(
+                text = mode.label,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

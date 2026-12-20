@@ -20,6 +20,11 @@ data class FourInARowState(
 )
 
 object FourInARowEngine {
+    /**
+     * How long a dropped disc takes to fall to [row] (0 = top). Shared by the board animation and
+     * the rival's pacing, so the rival never replies while your disc is still falling.
+     */
+    fun dropMillis(row: Int): Int = (480 + row * 100).coerceIn(520, 1000)
     const val ROWS = 6
     const val COLS = 7
 

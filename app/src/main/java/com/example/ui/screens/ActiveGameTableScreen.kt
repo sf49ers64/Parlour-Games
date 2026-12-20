@@ -501,7 +501,7 @@ private fun ScoreAndTurnPlaque(
             val d = activeBoard.data
             SixTuple(
                 "$p1Name · Off ${d.whiteBorneOff}/15", PieceIvory, d.turn == BackgammonColor.WHITE,
-                "$p2Name · Off ${d.crimsonBorneOff}/15", PieceCrimson, d.turn == BackgammonColor.CRIMSON
+                "$p2Name · Off ${d.crimsonBorneOff}/15", PieceObsidian, d.turn == BackgammonColor.CRIMSON
             )
         }
         is ActiveBoardState.Yahtzee -> {
@@ -708,11 +708,11 @@ private fun QuickMatchSetupSheet(
         Text("Play Mode (starts fresh match)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PlayMode.entries.forEach { mode ->
-                FilterChip(
+                PlayModeTile(
+                    mode = mode,
                     selected = settings.playMode == mode,
                     onClick = { onSelectMode(mode) },
-                    modifier = Modifier.weight(1f),
-                    label = { Text(mode.label) }
+                    modifier = Modifier.weight(1f)
                 )
             }
         }

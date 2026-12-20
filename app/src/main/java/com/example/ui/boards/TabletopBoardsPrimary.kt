@@ -564,7 +564,7 @@ fun FourInARowBoardView(
             val pos = state.lastMove
             activeDropPos = pos
             dropAnim.snapTo(0f)
-            val durationMs = (240 + pos.row * 52).coerceIn(260, 520)
+            val durationMs = FourInARowEngine.dropMillis(pos.row)
             dropAnim.animateTo(
                 targetValue = 1f,
                 animationSpec = tween(durationMillis = durationMs, easing = LinearEasing)
@@ -606,7 +606,7 @@ fun FourInARowBoardView(
                                 else -> Color.Transparent
                             }
                         )
-                        .clickable(enabled = isLegal) { onColumnTap(col) }
+                        .clickable(enabled = isLegal && activeDropPos == null && state.moveCounter <= lastAnimatedCounter) { onColumnTap(col) }
                         .testTag("drop_col_$col"),
                     contentAlignment = Alignment.Center
                 ) {
@@ -643,6 +643,8 @@ fun FourInARowBoardView(
                     .fillMaxSize()
                     .pointerInput(state) {
                         detectTapGestures { offset ->
+                            // Let the falling disc land before accepting the next drop.
+                            if (activeDropPos != null || state.moveCounter > lastAnimatedCounter) return@detectTapGestures
                             val col = (offset.x / (size.width / 7f)).toInt().coerceIn(0, 6)
                             onColumnTap(col)
                         }
@@ -651,8 +653,12 @@ fun FourInARowBoardView(
                 val cellW = size.width / FourInARowEngine.COLS
                 val cellH = size.height / FourInARowEngine.ROWS
                 val radius = minOf(cellW, cellH) * 0.40f
-                val animT = dropAnim.value
-                val fallingPos = if (animT < 1f) activeDropPos else null
+                // A disc that was just dropped but whose fall animation hasn't started yet (the
+                // effect below runs after this frame is drawn) is treated as at the top of its
+                // fall. Without this, it flashes in its final slot for one frame first.
+                val pendingDrop = state.lastMove?.takeIf { state.moveCounter > lastAnimatedCounter }
+                val animT = if (pendingDrop != null) 0f else dropAnim.value
+                val fallingPos = pendingDrop ?: if (animT < 1f) activeDropPos else null
 
                 // Highlight hint column
                 state.hintColumn?.let { hc ->

@@ -68,6 +68,14 @@ About five minutes later, a release called `v<versionName>` appears with the sig
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
 
+## What's new in 8.3
+
+- Four in a Row discs fall at a gentler pace and no longer flash in their slot just before falling. Your rival waits for your disc to land before replying.
+- The Chess card in the game cabinet now matches the Checkers card, with chess pieces on the board.
+- The vs. Rival and Pass & Play buttons are highlighted edge to edge, with no stray box around the label.
+- Backgammon is now played with black and white checkers instead of red and white.
+- A cleaner banner: the Rivals button is gone (rivals are picked just below it, or from the Rivals tab), and the title sits lower in the picture.
+
 ## What's new in 8.2
 
 - A cleaner main menu: the "6-in-1 Classic Edition" badge is gone from the banner.

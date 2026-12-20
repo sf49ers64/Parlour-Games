@@ -300,7 +300,7 @@ object ParlorRulebooks {
             game = game,
             objective = "Race all 15 of your checkers into your home board and bear them all off before your opponent.",
             sections = listOf(
-                RuleSection("Rolling & Direction", "Roll two dice each turn (doubles grant four moves!). Ivory moves counter-clockwise from Point 24 down to your bottom-right Home Board (Points 6–1). Crimson moves clockwise from Point 1 up to the top-right Home Board (Points 19–24)."),
+                RuleSection("Rolling & Direction", "Roll two dice each turn (doubles grant four moves!). Ivory moves counter-clockwise from Point 24 down to your bottom-right Home Board (Points 6–1). Obsidian moves clockwise from Point 1 up to the top-right Home Board (Points 19–24)."),
                 RuleSection("Hitting Blots & The Bar", "A point held by two or more opposing checkers is blocked. Landing on a single exposed checker (a blot) hits it onto the central Bar—checkers on the Bar must re-enter before any other piece can move."),
                 RuleSection("Bearing Off", "Once all 15 of your checkers are inside your 6-point Home Board, roll to bear them off into the tray. If a die exceeds your highest occupied point, you may bear off from your furthest checker.")
             ),
