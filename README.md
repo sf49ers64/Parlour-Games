@@ -68,6 +68,10 @@ About five minutes later, a release called `v<versionName>` appears with the sig
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
 
+## What's new in 8.7
+
+- New banner artwork: the same lamp-lit parlour table, now with iced tea on the table.
+
 ## What's new in 8.6
 
 - The five-dice game is now called **Yacht Dice**, and five of a kind is a "Yacht". The rules and scoring are unchanged.
