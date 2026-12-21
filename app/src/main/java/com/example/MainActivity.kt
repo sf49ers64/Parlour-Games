@@ -255,6 +255,7 @@ private fun ParlorTabBody(
                 onToggleDarkMode = { viewModel.setDarkParlorMode(it) },
                 onSelectFinish = { viewModel.setTableFinish(it) },
                 onToggleHaptics = { viewModel.setHapticsEnabled(it) },
+                onToggleCheckersForcedJumps = { viewModel.setCheckersForcedJumps(it) },
                 onToggleSfx = { viewModel.setSfxEnabled(it) },
                 onToggleMusic = { viewModel.setMusicEnabled(it) },
                 onSelectMusicTrack = { viewModel.setMusicTrack(it) },

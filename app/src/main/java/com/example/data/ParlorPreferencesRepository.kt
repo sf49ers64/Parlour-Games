@@ -29,7 +29,9 @@ data class ParlorSettings(
     val musicTrack: ParlorMusicTrack = ParlorMusicTrack.SHUFFLE,
     val musicVolume: Float = 0.45f,
     val showCoordinates: Boolean = true,
-    val showBanter: Boolean = true
+    val showBanter: Boolean = true,
+    /** Checkers: must you jump when a jump is available? (standard rules: yes) */
+    val checkersForcedJumps: Boolean = true
 )
 
 class ParlorPreferencesRepository(private val context: Context) {
@@ -46,6 +48,7 @@ class ParlorPreferencesRepository(private val context: Context) {
         val MUSIC_VOLUME = floatPreferencesKey("music_volume")
         val SHOW_COORDINATES = booleanPreferencesKey("show_coordinates")
         val SHOW_BANTER = booleanPreferencesKey("show_banter")
+        val CHECKERS_FORCED_JUMPS = booleanPreferencesKey("checkers_forced_jumps")
     }
 
     val settingsFlow: Flow<ParlorSettings> = context.parlorDataStore.data.map { prefs ->
@@ -65,7 +68,8 @@ class ParlorPreferencesRepository(private val context: Context) {
             musicTrack = ParlorMusicTrack.fromId(prefs[Keys.MUSIC_TRACK] ?: ParlorMusicTrack.SHUFFLE.id),
             musicVolume = prefs[Keys.MUSIC_VOLUME] ?: 0.45f,
             showCoordinates = prefs[Keys.SHOW_COORDINATES] ?: true,
-            showBanter = prefs[Keys.SHOW_BANTER] ?: true
+            showBanter = prefs[Keys.SHOW_BANTER] ?: true,
+            checkersForcedJumps = prefs[Keys.CHECKERS_FORCED_JUMPS] ?: true
         )
     }
 
@@ -86,6 +90,10 @@ class ParlorPreferencesRepository(private val context: Context) {
 
     suspend fun setPlayMode(mode: PlayMode) {
         context.parlorDataStore.edit { it[Keys.PLAY_MODE] = mode.name }
+    }
+
+    suspend fun setCheckersForcedJumps(enabled: Boolean) {
+        context.parlorDataStore.edit { it[Keys.CHECKERS_FORCED_JUMPS] = enabled }
     }
 
     suspend fun setHapticsEnabled(enabled: Boolean) {

@@ -281,4 +281,60 @@ class BoardGameEnginesTest {
         val openUpper = YahtzeeScorecard(scores = mapOf(YahtzeeCategory.YAHTZEE to 50))
         assertEquals(0, YahtzeeEngine.scoreForCategory(dice, YahtzeeCategory.LARGE_STRAIGHT, openUpper))
     }
+
+    @Test
+    fun chessStalemateEndsTheGameAsADraw() {
+        // White: Kf7, Qg5. Black: Kh8. Qg5-g6 leaves Black not in check with no legal moves.
+        val board = List(8) { MutableList<ChessPiece?>(8) { null } }
+        board[1][5] = ChessPiece(ChessColor.WHITE, ChessPieceType.KING)
+        board[3][6] = ChessPiece(ChessColor.WHITE, ChessPieceType.QUEEN)
+        board[0][7] = ChessPiece(ChessColor.BLACK, ChessPieceType.KING)
+        val state = ChessState(board = board, castling = CastlingRights(false, false, false, false))
+        val move = ChessEngine.legalMovesFrom(state, GridPos(3, 6)).first { it.to == GridPos(2, 6) }
+        val after = ChessEngine.applyMove(state, move).state
+        assertEquals(MatchOutcome.DRAW, after.outcome)
+        assertTrue(after.statusNote.contains("Stalemate"))
+    }
+
+    @Test
+    fun chessDrawOfferOnlyWithABareKing() {
+        assertFalse(ChessEngine.canOfferDraw(ChessEngine.initialState()))
+        val board = List(8) { MutableList<ChessPiece?>(8) { null } }
+        board[7][4] = ChessPiece(ChessColor.WHITE, ChessPieceType.KING)
+        board[6][0] = ChessPiece(ChessColor.WHITE, ChessPieceType.PAWN)
+        board[0][4] = ChessPiece(ChessColor.BLACK, ChessPieceType.KING)
+        board[0][0] = ChessPiece(ChessColor.BLACK, ChessPieceType.ROOK)
+        val bothArmed = ChessState(board = board, castling = CastlingRights(false, false, false, false))
+        assertFalse(ChessEngine.canOfferDraw(bothArmed))
+
+        val whiteBare = bothArmed.copy(board = bothArmed.board.map { it.toMutableList() }.also { it[6][0] = null })
+        assertTrue(ChessEngine.canOfferDraw(whiteBare))
+        // Black still has a rook: Novice agrees, Club and Master play on.
+        assertTrue(ChessEngine.rivalAcceptsDraw(whiteBare, ChessColor.BLACK, Difficulty.NOVICE))
+        assertFalse(ChessEngine.rivalAcceptsDraw(whiteBare, ChessColor.BLACK, Difficulty.CLUB))
+        assertFalse(ChessEngine.rivalAcceptsDraw(whiteBare, ChessColor.BLACK, Difficulty.MASTER))
+        // A rival with only its king always agrees.
+        val blackBare = bothArmed.copy(board = bothArmed.board.map { it.toMutableList() }.also { it[0][0] = null })
+        assertTrue(ChessEngine.rivalAcceptsDraw(blackBare, ChessColor.BLACK, Difficulty.MASTER))
+        assertEquals(MatchOutcome.DRAW, ChessEngine.agreeDraw(blackBare).outcome)
+    }
+
+    @Test
+    fun checkersJumpsCanBeOptional() {
+        // Red man on (5,2) can jump the Black man on (4,3); Red also has a quiet move elsewhere.
+        val board = List(8) { MutableList<CheckerPiece?>(8) { null } }
+        board[5][2] = CheckerPiece(CheckersOwner.RED)
+        board[5][6] = CheckerPiece(CheckersOwner.RED)
+        board[4][3] = CheckerPiece(CheckersOwner.BLACK)
+        board[0][1] = CheckerPiece(CheckersOwner.BLACK)
+        val forced = CheckersState(board = board)
+        assertTrue(CheckersEngine.legalMoves(forced).all { it.captured != null })
+
+        val optional = forced.copy(forcedJumps = false)
+        val moves = CheckersEngine.legalMoves(optional)
+        assertTrue(moves.any { it.captured != null })
+        assertTrue(moves.any { it.captured == null && it.from == GridPos(5, 6) })
+        assertTrue(moves.any { it.captured == null && it.from == GridPos(5, 2) })
+        assertNotNull(CheckersEngine.chooseBestMove(optional, Difficulty.MASTER))
+    }
 }

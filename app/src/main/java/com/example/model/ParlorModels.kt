@@ -271,7 +271,7 @@ object ParlorRulebooks {
             objective = "Capture all of your opponent's checkers or leave them with no legal moves.",
             sections = listOf(
                 RuleSection("Movement", "Regular pieces move diagonally forward one dark square at a time. Kings can move diagonally both forward and backward."),
-                RuleSection("Mandatory Jumps", "If a diagonal jump over an opposing piece to an empty landing square is available, you must take a jump. Multi-jump chains continue automatically until no further jumps remain."),
+                RuleSection("Mandatory Jumps", "If a diagonal jump over an opposing piece to an empty landing square is available, you must take a jump. Multi-jump chains continue automatically until no further jumps remain. Prefer a looser game? Turn off \"Checkers: Must Jump\" in Table settings to make jumps optional; a jump already under way must still be finished."),
                 RuleSection("Crowning Kings", "Reach the far back row to crown your checker with a golden crest, unlocking backward movement and captures.")
             ),
             parlorTip = "Keep your back row guarded early—those 'home guards' prevent your opponent from crowning easy Kings."

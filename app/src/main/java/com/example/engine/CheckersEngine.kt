@@ -34,7 +34,12 @@ data class CheckersState(
     val outcome: MatchOutcome = MatchOutcome.ONGOING,
     val statusNote: String = "Crimson moves first",
     /** Turns since the last capture or uncrowned-piece move (draw at QUIET_DRAW_PLIES). */
-    val quietPlies: Int = 0
+    val quietPlies: Int = 0,
+    /**
+     * Standard rules: if a jump is available you must take it. When false, jumps are optional
+     * (a jump already in progress must still be finished).
+     */
+    val forcedJumps: Boolean = true
 ) {
     val redCount: Int get() = board.sumOf { row -> row.count { it?.owner == CheckersOwner.RED } }
     val blackCount: Int get() = board.sumOf { row -> row.count { it?.owner == CheckersOwner.BLACK } }
@@ -51,7 +56,7 @@ object CheckersEngine {
     /** 40 moves per side with only kings shuffling and no captures = draw. */
     const val QUIET_DRAW_PLIES = 80
 
-    fun initialState(): CheckersState {
+    fun initialState(forcedJumps: Boolean = true): CheckersState {
         val grid = MutableList(8) { row ->
             MutableList<CheckerPiece?>(8) { col ->
                 if ((row + col) % 2 == 1) {
@@ -63,7 +68,7 @@ object CheckersEngine {
                 } else null
             }
         }
-        return CheckersState(board = grid)
+        return CheckersState(board = grid, forcedJumps = forcedJumps)
     }
 
     fun legalMoves(state: CheckersState): List<CheckersMove> {
@@ -79,13 +84,11 @@ object CheckersEngine {
                 if (p != null && p.owner == state.turn) {
                     val pos = GridPos(r, c)
                     captures.addAll(capturesForPiece(state.board, pos, state.turn))
-                    if (captures.isEmpty()) {
-                        regulars.addAll(slidesForPiece(state.board, pos, p))
-                    }
+                    regulars.addAll(slidesForPiece(state.board, pos, p))
                 }
             }
         }
-        return captures.ifEmpty { regulars }
+        return if (state.forcedJumps) captures.ifEmpty { regulars } else captures + regulars
     }
 
     private fun moveDirections(piece: CheckerPiece): List<Pair<Int, Int>> = when {

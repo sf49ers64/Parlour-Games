@@ -310,6 +310,29 @@ fun ActiveGameTableScreen(
                     )
                 }
 
+                // Chess: draw offer, only once either side is down to a bare king
+                val chessData = (activeBoard as? ActiveBoardState.Chess)?.data
+                if (chessData != null && ChessEngine.canOfferDraw(chessData)) {
+                    val humanCanOffer = settings.playMode == PlayMode.PASS_AND_PLAY ||
+                        (chessData.turn == ChessColor.WHITE && !uiState.isRivalThinking)
+                    OutlinedButton(
+                        onClick = {
+                            triggerTapHaptic()
+                            viewModel.offerChessDraw()
+                        },
+                        enabled = humanCanOffer,
+                        border = BorderStroke(1.dp, BrassGold),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = BrassGoldBright),
+                        modifier = Modifier
+                            .heightIn(min = 44.dp)
+                            .testTag("offer_draw_button")
+                    ) {
+                        Icon(Icons.Rounded.Handshake, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Offer Draw")
+                    }
+                }
+
                 // Match Outcome Celebratory Card
                 AnimatedVisibility(
                     visible = activeBoard.outcome != MatchOutcome.ONGOING,
@@ -344,6 +367,26 @@ fun ActiveGameTableScreen(
                 RulebookContentCard(book = ParlorRulebooks.forGame(activeBoard.gameType))
             }
         }
+    }
+
+    if (uiState.pendingDrawOffer) {
+        val offerer = (activeBoard as? ActiveBoardState.Chess)?.data?.turn
+        val offererName = if (offerer == ChessColor.WHITE) "White" else "Black"
+        val answererName = if (offerer == ChessColor.WHITE) "Black" else "White"
+        AlertDialog(
+            onDismissRequest = { viewModel.answerChessDraw(false) },
+            title = { Text("$offererName offers a draw") },
+            text = { Text("$answererName, pass the device back with your answer. Accept the draw?") },
+            confirmButton = {
+                TextButton(
+                    onClick = { viewModel.answerChessDraw(true) },
+                    modifier = Modifier.testTag("accept_draw_button")
+                ) { Text("Accept") }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.answerChessDraw(false) }) { Text("Play on") }
+            }
+        )
     }
 
     if (showExitConfirm) {

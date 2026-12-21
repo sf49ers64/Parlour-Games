@@ -492,6 +492,41 @@ object ChessEngine {
             (nonKings.size == 1 && (nonKings[0] == ChessPieceType.BISHOP || nonKings[0] == ChessPieceType.KNIGHT))
     }
 
+    /** Pieces other than the king that [color] still has on the board. */
+    fun nonKingPieces(state: ChessState, color: ChessColor): List<ChessPieceType> =
+        state.board.flatten().filterNotNull()
+            .filter { it.color == color && it.type != ChessPieceType.KING }
+            .map { it.type }
+
+    /** A draw may be offered once either side is down to a bare king. */
+    fun canOfferDraw(state: ChessState): Boolean =
+        state.outcome == MatchOutcome.ONGOING &&
+            (nonKingPieces(state, ChessColor.WHITE).isEmpty() || nonKingPieces(state, ChessColor.BLACK).isEmpty())
+
+    /**
+     * Whether a computer rival playing [rivalColor] agrees to a draw. A rival with only its king
+     * always agrees. Otherwise it depends on how easily it could still win: Novice takes the draw,
+     * Club takes it unless it has a queen or rook to mate with, Master plays on.
+     */
+    fun rivalAcceptsDraw(state: ChessState, rivalColor: ChessColor, difficulty: Difficulty): Boolean {
+        val mine = nonKingPieces(state, rivalColor)
+        if (mine.isEmpty()) return true
+        return when (difficulty) {
+            Difficulty.NOVICE -> true
+            Difficulty.CLUB -> mine.none { it == ChessPieceType.QUEEN || it == ChessPieceType.ROOK }
+            Difficulty.MASTER -> false
+        }
+    }
+
+    /** Ends the game as an agreed draw. */
+    fun agreeDraw(state: ChessState): ChessState = state.copy(
+        outcome = MatchOutcome.DRAW,
+        statusNote = "Draw agreed — the kings shake hands",
+        selected = null,
+        hintMove = null,
+        pendingPromotion = null
+    )
+
     fun chooseBestMove(state: ChessState, difficulty: Difficulty): ChessMove? {
         val moves = legalMoves(state)
         if (moves.isEmpty()) return null

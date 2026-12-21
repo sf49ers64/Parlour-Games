@@ -68,6 +68,15 @@ About five minutes later, a release called `v<versionName>` appears with the sig
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
 
+## What's new in 8.4
+
+- **Checkers jumping is your call.** A new "Checkers: Must Jump" switch in Table settings makes jumps optional when turned off. Standard rules (jumps are compulsory) stay the default.
+- **Offer a draw in Chess** once either side is down to a bare king. Redbeard always accepts, Evelyn accepts unless she still has a queen or rook, and Barnaby plays on for the win. A rival left with only its king always accepts. In Pass & Play the other player decides.
+- Stalemate ends the game as a draw (now covered by a test).
+- More detailed game pictures in the cabinet: full 8×8 boards for Checkers, Chess and Reversi, a complete Four in a Row frame, the full Backgammon board with dice, and a Yahtzee tray and score pad.
+- The Challenge buttons on the Rivals tab are gold.
+- The banner shows just the title.
+
 ## What's new in 8.3
 
 - Four in a Row discs fall at a gentler pace and no longer flash in their slot just before falling. Your rival waits for your disc to land before replying.

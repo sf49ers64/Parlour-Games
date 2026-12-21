@@ -68,8 +68,6 @@ fun ParlorCabinetScreen(
         ) {
             item(span = { GridItemSpan(columns) }) {
                 ParlorHeroBanner(
-                    selectedRival = uiState.settings.selectedRivalId,
-                    playMode = uiState.settings.playMode,
                     totalTally = uiState.totalTally
                 )
             }
@@ -454,11 +452,15 @@ fun RivalsGalleryScreen(
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        FilledTonalButton(
+                        Button(
                             onClick = { onChallengeRival(rival, rival.signatureGame) },
                             modifier = Modifier
                                 .heightIn(min = 44.dp)
-                                .testTag("challenge_rival_${rival.id}")
+                                .testTag("challenge_rival_${rival.id}"),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = BrassGold,
+                                contentColor = ParlorEspresso
+                            )
                         ) {
                             Icon(Icons.Rounded.SportsEsports, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
@@ -646,6 +648,7 @@ fun TableSettingsScreen(
     onToggleDarkMode: (Boolean) -> Unit,
     onSelectFinish: (String) -> Unit,
     onToggleHaptics: (Boolean) -> Unit,
+    onToggleCheckersForcedJumps: (Boolean) -> Unit = {},
     onToggleSfx: (Boolean) -> Unit,
     onToggleMusic: (Boolean) -> Unit,
     onSelectMusicTrack: (ParlorMusicTrack) -> Unit,
@@ -887,6 +890,14 @@ fun TableSettingsScreen(
                         checked = settings.showCoordinates,
                         onCheckedChange = onToggleCoordinates,
                         tag = "toggle_coordinates"
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    SettingsToggleRow(
+                        title = "Checkers: Must Jump",
+                        subtitle = "When a jump is available you have to take it (standard rules). Turn off to make jumps optional.",
+                        checked = settings.checkersForcedJumps,
+                        onCheckedChange = onToggleCheckersForcedJumps,
+                        tag = "toggle_checkers_forced_jumps"
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     SettingsToggleRow(

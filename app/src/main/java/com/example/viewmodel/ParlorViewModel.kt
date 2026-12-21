@@ -77,7 +77,9 @@ data class ParlorUiState(
     val showRulebookSheet: Boolean = false,
     val showQuickSetupSheet: Boolean = false,
     val sessionTallies: Map<BoardGameType, SessionTally> = emptyMap(),
-    val matchRecorded: Boolean = false
+    val matchRecorded: Boolean = false,
+    /** Pass & Play chess: the side to move has offered a draw and the other player must answer. */
+    val pendingDrawOffer: Boolean = false
 ) {
     val totalTally: SessionTally
         get() = sessionTallies.values.fold(SessionTally()) { acc, t ->
@@ -98,7 +100,16 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
     init {
         viewModelScope.launch {
             preferencesRepository.settingsFlow.collect { settings ->
-                _uiState.update { it.copy(settings = settings) }
+                _uiState.update { state ->
+                    // The forced-jump rule applies straight away to a Checkers game in progress.
+                    val board = state.activeBoard
+                    val updatedBoard = if (board is ActiveBoardState.Checkers &&
+                        board.data.forcedJumps != settings.checkersForcedJumps
+                    ) {
+                        ActiveBoardState.Checkers(board.data.copy(forcedJumps = settings.checkersForcedJumps))
+                    } else board
+                    state.copy(settings = settings, activeBoard = updatedBoard)
+                }
                 soundEngine.updateSettings(
                     sfxEnabled = settings.sfxEnabled,
                     musicEnabled = settings.musicEnabled,
@@ -148,6 +159,10 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(settings = it.settings.copy(playMode = mode)) }
         viewModelScope.launch { preferencesRepository.setPlayMode(mode) }
         restartActiveGame()
+    }
+
+    fun setCheckersForcedJumps(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setCheckersForcedJumps(enabled) }
     }
 
     fun setHapticsEnabled(enabled: Boolean) {
@@ -236,7 +251,8 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
                 rivalBanter = banter,
                 showRulebookSheet = false,
                 showQuickSetupSheet = false,
-                matchRecorded = false
+                matchRecorded = false,
+                pendingDrawOffer = false
             )
         }
     }
@@ -257,7 +273,8 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
                 isRivalThinking = false,
                 isComputingHint = false,
                 showRulebookSheet = false,
-                showQuickSetupSheet = false
+                showQuickSetupSheet = false,
+                pendingDrawOffer = false
             )
         }
     }
@@ -393,7 +410,7 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
                 _uiState.update {
                     it.copy(activeBoard = ActiveBoardState.Checkers(data.copy(selected = pos, hintMove = null)))
                 }
-            } else if (legal.any { it.captured != null }) {
+            } else if (data.forcedJumps && legal.any { it.captured != null }) {
                 _uiState.update {
                     it.copy(
                         activeBoard = ActiveBoardState.Checkers(
@@ -617,6 +634,53 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
         } else if (selected != null) {
             _uiState.update {
                 it.copy(activeBoard = ActiveBoardState.Chess(data.copy(selected = null)))
+            }
+        }
+    }
+
+    /** "Offer Draw" in Chess, available once either side is down to a bare king. */
+    fun offerChessDraw() {
+        val state = _uiState.value
+        val active = state.activeBoard as? ActiveBoardState.Chess ?: return
+        val data = active.data
+        if (!ChessEngine.canOfferDraw(data) || state.isRivalThinking) return
+
+        if (state.settings.playMode == PlayMode.PASS_AND_PLAY) {
+            _uiState.update { it.copy(pendingDrawOffer = true) }
+            return
+        }
+
+        val rival = state.settings.selectedRivalId
+        if (ChessEngine.rivalAcceptsDraw(data, ChessColor.BLACK, state.settings.difficulty)) {
+            soundEngine.playSfx(ParlorSfx.CROWN_OR_BONUS)
+            commitHumanState(
+                ActiveBoardState.Chess(ChessEngine.agreeDraw(data)),
+                undoSnapshot = null,
+                banter = "A fair truce. Well played — let us call it a draw."
+            )
+        } else {
+            _uiState.update {
+                it.copy(
+                    activeBoard = ActiveBoardState.Chess(
+                        data.copy(statusNote = "${rival.displayName} declines the draw — play on!")
+                    ),
+                    rivalBanter = "A draw? Not while I can still find checkmate."
+                )
+            }
+        }
+    }
+
+    /** Pass & Play: the other player's answer to a draw offer. */
+    fun answerChessDraw(accept: Boolean) {
+        val active = _uiState.value.activeBoard as? ActiveBoardState.Chess
+        _uiState.update { it.copy(pendingDrawOffer = false) }
+        if (active == null) return
+        if (accept) {
+            soundEngine.playSfx(ParlorSfx.CROWN_OR_BONUS)
+            commitHumanState(ActiveBoardState.Chess(ChessEngine.agreeDraw(active.data)), undoSnapshot = null, banter = null)
+        } else {
+            _uiState.update {
+                it.copy(activeBoard = ActiveBoardState.Chess(active.data.copy(statusNote = "Draw declined — play on!")))
             }
         }
     }
@@ -982,7 +1046,9 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private fun createInitialBoard(game: BoardGameType): ActiveBoardState = when (game) {
-        BoardGameType.CHECKERS -> ActiveBoardState.Checkers(CheckersEngine.initialState())
+        BoardGameType.CHECKERS -> ActiveBoardState.Checkers(
+            CheckersEngine.initialState(forcedJumps = _uiState.value.settings.checkersForcedJumps)
+        )
         BoardGameType.REVERSI -> ActiveBoardState.Reversi(ReversiEngine.initialState())
         BoardGameType.FOUR_IN_A_ROW -> ActiveBoardState.FourInARow(FourInARowEngine.initialState())
         BoardGameType.BACKGAMMON -> ActiveBoardState.Backgammon(BackgammonEngine.initialState())

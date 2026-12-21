@@ -57,7 +57,9 @@ fun CheckersBoardView(
         state.selected?.let { sel -> legalMoves.filter { it.from == sel }.map { it.to }.toSet() } ?: emptySet()
     }
     val mandatorySources = remember(legalMoves) {
-        if (legalMoves.any { it.captured != null }) legalMoves.map { it.from }.toSet() else emptySet()
+        // Only ring the pieces that must jump when jumps are compulsory.
+        if (state.forcedJumps && legalMoves.any { it.captured != null }) legalMoves.map { it.from }.toSet()
+        else emptySet()
     }
 
     // Animate piece slides and high-arc jumps over captured pieces
