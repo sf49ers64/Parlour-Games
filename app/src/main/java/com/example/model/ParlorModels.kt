@@ -50,9 +50,9 @@ enum class BoardGameType(
     ),
     YAHTZEE(
         id = "yahtzee",
-        title = "Yahtzee",
+        title = "Yacht Dice",
         subtitle = "Classic 5-Dice",
-        tagline = "Roll five ivory dice for straights, full houses & 50-pt Yahtzees",
+        tagline = "Roll five ivory dice for straights, full houses & 50-pt Yachts",
         category = "Dice Parlour",
         estimatedMinutes = "5–10 min",
         boardDescriptor = "5 Dice · 13 Rounds"
@@ -312,7 +312,7 @@ object ParlorRulebooks {
             sections = listOf(
                 RuleSection("Rolling & Holding", "You get up to 3 rolls per turn. Roll all five dice, tap any dice you want to keep in place, and re-roll the rest—or lock in a scorecard row early whenever you like."),
                 RuleSection("Upper Section Bonus", "Ones through Sixes total only matching dice. Reach 63 or more points in the Upper Section (averaging three of each number) to unlock a +35 point bonus!"),
-                RuleSection("Lower Section & Yahtzee Bonus", "Score 3/4 of a Kind, Full House (25), Small Straight (30), Large Straight (40), Chance, and Yahtzee—five of a kind (50). Additional Yahtzees after scoring 50 award a +100 bonus!")
+                RuleSection("Lower Section & Yacht Bonus", "Score 3/4 of a Kind, Full House (25), Small Straight (30), Large Straight (40), Chance, and Yacht—five of a kind (50). Additional Yachts after scoring 50 award a +100 bonus!")
             ),
             parlorTip = "Save Chance as a late-game safety net, and try to hit at least three Fours, Fives, and Sixes early to secure the +35 Upper Bonus."
         )

@@ -1,6 +1,6 @@
 {
   "name": "Board Games",
-  "description": "A classic tabletop board game compilation inspired by vintage Hoyle PC game packs, featuring Checkers, Reversi, Four in a Row, Backgammon, Yahtzee, and Chess against witty illustrated rivals or pass-and-play.",
+  "description": "A classic tabletop board game compilation inspired by vintage PC game packs, featuring Checkers, Reversi, Four in a Row, Backgammon, Yacht Dice, and Chess against witty illustrated rivals or pass-and-play.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

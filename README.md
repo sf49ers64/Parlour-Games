@@ -1,6 +1,6 @@
 # Parlour - Board Games
 
-A classic board game collection for Android, inspired by the vintage Hoyle game packs on old PCs. Six games on one well-worn parlour table: walnut and maple boards, green baize, brass lamps, a little chamber music, and a witty rival across the table.
+A classic board game collection for Android, inspired by the vintage card-and-board game packs on old PCs. Six games on one well-worn parlour table: walnut and maple boards, green baize, brass lamps, a little chamber music, and a witty rival across the table.
 
 [**⬇ Download the latest APK**](https://github.com/sf49ers64/Parlour-Games/releases/latest)
 
@@ -16,7 +16,7 @@ Requires Android 7.0 or later.
 | **Reversi** | Classic Othello | Outflank your opponent's discs to flip them. Whoever holds the most discs when the board fills wins. |
 | **Four in a Row** | Vertical drop tactics | Drop discs into a 7×6 frame and be first to line up four across, down or diagonally. |
 | **Backgammon** | Race and hit | Roll the dice, build points, hit blots and bear off all 15 checkers first. |
-| **Yahtzee** | Five-dice scorecard | Three rolls a turn to chase straights, full houses and 50-point Yahtzees across 13 rounds. |
+| **Yacht Dice** | Five-dice scorecard | Three rolls a turn to chase straights, full houses and 50-point Yachts across 13 rounds. |
 | **Chess** | The royal game | Full rules: castling, en passant, promotion, checkmate, stalemate and draws. |
 
 Every game has its full rules built into the app.
@@ -68,6 +68,12 @@ About five minutes later, a release called `v<versionName>` appears with the sig
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
 
+## What's new in 8.6
+
+- The five-dice game is now called **Yacht Dice**, and five of a kind is a "Yacht". The rules and scoring are unchanged.
+- The rulebook is now simply "The Parlour Rulebook".
+- In the Yacht Dice picture, the dice tray and score pad no longer overlap.
+
 ## What's new in 8.5
 
 - New launcher icon: a brass-framed corner of the walnut-and-maple board with a crowned red king, on the same parlour green.
@@ -77,7 +83,7 @@ The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` re
 - **Checkers jumping is your call.** A new "Checkers: Must Jump" switch in Table settings makes jumps optional when turned off. Standard rules (jumps are compulsory) stay the default.
 - **Offer a draw in Chess** once either side is down to a bare king. Redbeard always accepts, Evelyn accepts unless she still has a queen or rook, and Barnaby plays on for the win. A rival left with only its king always accepts. In Pass & Play the other player decides.
 - Stalemate ends the game as a draw (now covered by a test).
-- More detailed game pictures in the cabinet: full 8×8 boards for Checkers, Chess and Reversi, a complete Four in a Row frame, the full Backgammon board with dice, and a Yahtzee tray and score pad.
+- More detailed game pictures in the cabinet: full 8×8 boards for Checkers, Chess and Reversi, a complete Four in a Row frame, the full Backgammon board with dice, and a Yacht Dice tray and score pad.
 - The Challenge buttons on the Rivals tab are gold.
 - The banner shows just the title.
 
@@ -104,7 +110,7 @@ The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` re
 - Backgammon now follows the full dice rule: use both dice whenever you can, and the larger one if only one fits. The computer plays by it too.
 - Chess games end in a draw by threefold repetition or the fifty-move rule, and Checkers games end in a draw after 40 moves each with no capture or advance. Games against the computer can no longer go on forever.
 - The computer no longer walks into a stalemate when it's ahead.
-- Yahtzee supports the Joker rule: an extra Yahtzee scores as a full house or straight once its matching number box is filled.
+- Yacht Dice supports the Joker rule: an extra Yacht scores as a full house or straight once its matching number box is filled.
 - Hints can no longer undo a move you made while the hint was being worked out.
 - In Backgammon, undo works within your turn but can't take you back to before your roll.
 - Pass & Play games no longer count as losses in your record against the rivals.

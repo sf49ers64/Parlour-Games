@@ -485,7 +485,7 @@ private fun YahtzeeScorecardPanel(
 
             if (state.p1Card.yahtzeeBonuses > 0 || state.p2Card.yahtzeeBonuses > 0) {
                 SummaryScoreRow(
-                    label = "Yahtzee Bonus (+100)",
+                    label = "Yacht Bonus (+100)",
                     p1Text = "+${state.p1Card.yahtzeeBonuses * 100}",
                     p2Text = "+${state.p2Card.yahtzeeBonuses * 100}",
                     accent = HintGlow

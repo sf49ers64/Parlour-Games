@@ -489,7 +489,7 @@ fun RulebookLibraryScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "Hoyle's Parlour Rulebook",
+                    text = "The Parlour Rulebook",
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onBackground
                 )

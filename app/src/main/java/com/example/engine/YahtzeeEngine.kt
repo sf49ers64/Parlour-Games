@@ -20,7 +20,7 @@ enum class YahtzeeCategory(
     FULL_HOUSE("Full House", "25 pts", false),
     SMALL_STRAIGHT("Sm. Straight", "30 pts", false),
     LARGE_STRAIGHT("Lg. Straight", "40 pts", false),
-    YAHTZEE("Yahtzee", "50 pts", false),
+    YAHTZEE("Yacht", "50 pts", false),
     CHANCE("Chance", "Sum all dice", false)
 }
 
@@ -157,7 +157,7 @@ object YahtzeeEngine {
         val nextRollsUsed = state.rollsUsed + 1
         val left = 3 - nextRollsUsed
         val note = when {
-            isYahtzee(nextDice) -> "YAHTZEE! Five of a kind!"
+            isYahtzee(nextDice) -> "YACHT! Five of a kind!"
             left == 0 -> "Final roll — choose a category to score"
             else -> "Tap dice to hold, or pick a score ($left ${if (left == 1) "roll" else "rolls"} left)"
         }
@@ -229,7 +229,7 @@ object YahtzeeEngine {
             MatchOutcome.PLAYER_TWO_WIN -> "Rival finishes ahead: ${nextP2.grandTotal} to ${nextP1.grandTotal}!"
             MatchOutcome.DRAW -> "Incredible tie at ${nextP1.grandTotal} points!"
             MatchOutcome.ONGOING -> {
-                val bonusTxt = if (bonusYahtzee) " (+100 Yahtzee Bonus!)" else ""
+                val bonusTxt = if (bonusYahtzee) " (+100 Yacht Bonus!)" else ""
                 "Scored $points in ${category.label}$bonusTxt"
             }
         }

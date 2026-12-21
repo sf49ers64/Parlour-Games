@@ -421,11 +421,22 @@ fun MiniGameEmblemCanvas(
                 drawPipDie(Offset(bx + pad + halfW + barW + ptW * 3.0f, dy + ds * 0.12f), ds, 3, PieceIvory, PieceObsidian)
             }
             BoardGameType.YAHTZEE -> {
-                // Felt dice tray with a score pad tucked behind it
-                val padW = s * 0.42f
-                val padH = s * 0.80f
-                val padX = (w - s * 1.32f) / 2f + s * 0.92f
-                val padY = top + s * 0.08f
+                // Felt dice tray and score pad side by side, with a gap so they never overlap.
+                val trayRatio = 1.0f
+                val padRatio = 0.42f
+                val gapRatio = 0.07f
+                val unit = minOf(s, w * 0.94f / (trayRatio + gapRatio + padRatio))
+                val trayW = unit * trayRatio
+                val trayH = unit * 0.78f
+                val padW = unit * padRatio
+                val padH = unit * 0.80f
+                val groupW = trayW + unit * gapRatio + padW
+                val trayX = (w - groupW) / 2f
+                val trayY = (h - trayH) / 2f
+                val padX = trayX + trayW + unit * gapRatio
+                val padY = (h - padH) / 2f
+
+                // Score pad
                 drawRect(Color.Black.copy(alpha = 0.3f), Offset(padX + 3f, padY + 4f), Size(padW, padH))
                 drawRect(Color(0xFFF4EBD3), Offset(padX, padY), Size(padW, padH))
                 drawRect(PieceCrimsonDark, Offset(padX, padY), Size(padW, padH * 0.12f))
@@ -435,20 +446,17 @@ fun MiniGameEmblemCanvas(
                 }
                 drawLine(Color(0xFFC98A8A), Offset(padX + padW * 0.62f, padY + padH * 0.12f), Offset(padX + padW * 0.62f, padY + padH), 1f)
 
-                val trayW = s * 1.0f
-                val trayH = s * 0.78f
-                val trayX = padX - trayW + s * 0.10f
-                val trayY = top + s * 0.14f
+                // Dice tray
                 drawRoundRect(Color.Black.copy(alpha = 0.35f), Offset(trayX + 3f, trayY + 5f), Size(trayW, trayH), CornerRadius(14f, 14f))
                 drawRoundRect(WoodFrameInner, Offset(trayX, trayY), Size(trayW, trayH), CornerRadius(14f, 14f))
                 drawRoundRect(Color(0xFF194B34), Offset(trayX + 5f, trayY + 5f), Size(trayW - 10f, trayH - 10f), CornerRadius(10f, 10f))
                 drawRoundRect(BrassGold.copy(alpha = 0.6f), Offset(trayX, trayY), Size(trayW, trayH), CornerRadius(14f, 14f), style = Stroke(1.5f))
 
-                val ds = trayW * 0.24f
-                // A full house: three 5s and two 3s, slightly tumbled
+                val ds = trayW * 0.22f
+                // A full house: three 5s and two 3s, slightly tumbled, all kept inside the tray
                 listOf(
-                    Triple(0.10f, 0.12f, 5) to -8f, Triple(0.40f, 0.08f, 5) to 6f, Triple(0.68f, 0.16f, 5) to -4f,
-                    Triple(0.22f, 0.52f, 3) to 10f, Triple(0.54f, 0.50f, 3) to -6f
+                    Triple(0.10f, 0.14f, 5) to -8f, Triple(0.39f, 0.10f, 5) to 6f, Triple(0.67f, 0.16f, 5) to -4f,
+                    Triple(0.22f, 0.52f, 3) to 10f, Triple(0.53f, 0.50f, 3) to -6f
                 ).forEach { (spec, angle) ->
                     val (fx, fy, value) = spec
                     val tl = Offset(trayX + trayW * fx, trayY + trayH * fy)
