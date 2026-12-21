@@ -68,6 +68,10 @@ About five minutes later, a release called `v<versionName>` appears with the sig
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
 
+## What's new in 8.8
+
+- Launcher icon: removed the gold border around the walnut board.
+
 ## What's new in 8.7
 
 - New banner artwork: the same lamp-lit parlour table, now with iced tea on the table.
