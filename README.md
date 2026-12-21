@@ -68,6 +68,10 @@ About five minutes later, a release called `v<versionName>` appears with the sig
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
 
+## What's new in 8.5
+
+- New launcher icon: a brass-framed corner of the walnut-and-maple board with a crowned red king, on the same parlour green.
+
 ## What's new in 8.4
 
 - **Checkers jumping is your call.** A new "Checkers: Must Jump" switch in Table settings makes jumps optional when turned off. Standard rules (jumps are compulsory) stay the default.
