@@ -10,7 +10,8 @@ enum class BoardGameType(
     val tagline: String,
     val category: String,
     val estimatedMinutes: String,
-    val boardDescriptor: String
+    val boardDescriptor: String,
+    @DrawableRes val thumbnailRes: Int
 ) {
     CHECKERS(
         id = "checkers",
@@ -19,7 +20,8 @@ enum class BoardGameType(
         tagline = "Mandatory leaps, multi-jumps & gilded kings",
         category = "Classic Capture",
         estimatedMinutes = "5–10 min",
-        boardDescriptor = "8×8 Walnut & Maple"
+        boardDescriptor = "8×8 Walnut & Maple",
+        thumbnailRes = R.drawable.img_game_checkers
     ),
     REVERSI(
         id = "reversi",
@@ -28,7 +30,8 @@ enum class BoardGameType(
         tagline = "Outflank discs and seize the four corners",
         category = "Territory Flip",
         estimatedMinutes = "5–8 min",
-        boardDescriptor = "8×8 Baize Felt"
+        boardDescriptor = "8×8 Baize Felt",
+        thumbnailRes = R.drawable.img_game_reversi
     ),
     FOUR_IN_A_ROW(
         id = "four_in_a_row",
@@ -37,7 +40,8 @@ enum class BoardGameType(
         tagline = "Drop crimson & gold discs in vertical tactics",
         category = "Quick Strategy",
         estimatedMinutes = "3–5 min",
-        boardDescriptor = "7×6 Upright Frame"
+        boardDescriptor = "7×6 Upright Frame",
+        thumbnailRes = R.drawable.img_game_four_in_a_row
     ),
     BACKGAMMON(
         id = "backgammon",
@@ -46,7 +50,8 @@ enum class BoardGameType(
         tagline = "Roll dice, hit blots, build primes & bear off all 15 checkers",
         category = "Classic Race",
         estimatedMinutes = "8–15 min",
-        boardDescriptor = "24-Point Case"
+        boardDescriptor = "24-Point Case",
+        thumbnailRes = R.drawable.img_game_backgammon
     ),
     YAHTZEE(
         id = "yahtzee",
@@ -55,7 +60,8 @@ enum class BoardGameType(
         tagline = "Roll five ivory dice for straights, full houses & 50-pt Yachts",
         category = "Dice Parlour",
         estimatedMinutes = "5–10 min",
-        boardDescriptor = "5 Dice · 13 Rounds"
+        boardDescriptor = "5 Dice · 13 Rounds",
+        thumbnailRes = R.drawable.img_game_yacht_dice
     ),
     CHESS(
         id = "chess",
@@ -64,7 +70,8 @@ enum class BoardGameType(
         tagline = "Full castling, en passant, promotions & checkmate",
         category = "Grand Strategy",
         estimatedMinutes = "10–20 min",
-        boardDescriptor = "8×8 Staunton Board"
+        boardDescriptor = "8×8 Staunton Board",
+        thumbnailRes = R.drawable.img_game_chess
     )
 }
 
