@@ -68,6 +68,10 @@ About five minutes later, a release called `v<versionName>` appears with the sig
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
 
+## License
+
+Licensed under the [GNU General Public License v3.0](LICENSE).
+
 ## What's new in 8.9
 
 - New illustrated game card thumbnails for all six games (Checkers, Reversi, Four in a Row, Backgammon, Yacht Dice, and Chess) matching the lamp-lit parlour banner artwork.
