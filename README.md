@@ -1,10 +1,10 @@
 # Parlour - Board Games
 
-A classic board game collection for Android, inspired by the vintage card-and-board game packs on old PCs. Six games on one well-worn parlour table: walnut and maple boards, green baize, brass lamps, a little chamber music, and a witty rival across the table.
+A classic board game collection for Android and the web, inspired by the vintage card-and-board game packs on old PCs. Six games on one well-worn parlour table: walnut and maple boards, green baize, brass lamps, a little chamber music, and a witty rival across the table.
 
-[**⬇ Download the latest APK**](https://github.com/sf49ers64/Parlour-Games/releases/latest)
+[**▶ Play in your browser**](https://sf49ers64.github.io/Parlour-Games/) · [**⬇ Download the latest APK**](https://github.com/sf49ers64/Parlour-Games/releases/latest)
 
-Requires Android 7.0 or later.
+Android app requires Android 7.0 or later.
 
 ---
 
@@ -47,15 +47,25 @@ Parlour - Board Games was made with the help of AI, and I'd rather say so plainl
 
 ## Building from source
 
-Built with Kotlin and Jetpack Compose. You'll need JDK 21 and the Android SDK (platform 36.1).
+Built with Kotlin and Compose Multiplatform (`:composeApp` shared module targeting Android and Kotlin/Wasm, plus the `:app` Android shell). You'll need JDK 21 and the Android SDK (platform 37).
+
+### Android
 
 ```sh
-./gradlew assembleDebug
+./gradlew :app:assembleDebug
 ```
 
 The APK lands in `app/build/outputs/apk/debug/`.
 
 The debug build is signed with `debug.keystore` in the project root, which isn't kept in this repository. Put your own there before building (Android Studio can create one, or use `keytool`).
+
+### Web (Browser / WebAssembly)
+
+```sh
+./gradlew :composeApp:wasmJsBrowserDistribution
+```
+
+The static web app lands in `composeApp/build/dist/wasmJs/productionExecutable/` and is deployed to **GitHub Pages** automatically via `.github/workflows/pages.yml` once **Settings → Pages → Source** is set to **GitHub Actions**.
 
 ## Publishing a release
 
@@ -71,6 +81,10 @@ The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` re
 ## License
 
 Licensed under the [GNU General Public License v3.0](LICENSE).
+
+## What's new in 8.10
+
+- **Web version (WebAssembly).** Shared the game engines, rivals, soundtrack, and UI in a Compose Multiplatform `:composeApp` module targeting both Android and browser WebAssembly (`wasmJs`), with `localStorage` settings persistence, Web Audio sound effects, MP3 soundtrack playback, and automatic GitHub Pages deployment.
 
 ## What's new in 8.9
 

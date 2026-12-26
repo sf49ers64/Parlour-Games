@@ -1,0 +1,268 @@
+package com.example.audio
+
+import kotlin.math.PI
+import kotlin.math.exp
+import kotlin.math.sin
+import kotlin.math.tanh
+
+enum class ParlorSfx {
+    WOOD_PLACE,
+    DISC_FLIP,
+    DISC_DROP,
+    STONE_SOW,
+    DICE_ROLL,
+    CAPTURE,
+    CROWN_OR_BONUS,
+    HINT_CHIME,
+    UNDO_TAP,
+    VICTORY_FANFARE,
+    DEFEAT_CADENCE,
+    DRAW_CADENCE
+}
+
+enum class ParlorMusicScene {
+    MENU,
+    GAMEPLAY
+}
+
+enum class ParlorMusicTrack(
+    val id: String,
+    val displayName: String,
+    val subtitle: String,
+    val webFileName: String? = null
+) {
+    SHUFFLE(
+        id = "shuffle",
+        displayName = "Random Shuffle",
+        subtitle = "Randomly cycles through all 6 in-game songs",
+        webFileName = null
+    ),
+    EVENING_WALTZ(
+        id = "evening_waltz",
+        displayName = "Evening Waltz",
+        subtitle = "Warm chamber 3/4 waltz",
+        webFileName = "music/music_game_01_evening_waltz.mp3"
+    ),
+    FIRESIDE_RAGTIME(
+        id = "fireside_ragtime",
+        displayName = "Fireside Ragtime",
+        subtitle = "Breezy vintage parlour stride",
+        webFileName = "music/music_game_02_fireside_ragtime.mp3"
+    ),
+    VELVET_NOCTURNE(
+        id = "velvet_nocturne",
+        displayName = "Velvet Nocturne",
+        subtitle = "Late-night jazz lounge",
+        webFileName = "music/music_game_03_velvet_nocturne.mp3"
+    ),
+    EMERALD_BOSSA(
+        id = "emerald_bossa",
+        displayName = "Emerald Bossa",
+        subtitle = "Warm lounge bossa nova",
+        webFileName = "music/music_game_04_emerald_bossa.mp3"
+    ),
+    CANDLELIGHT_MINUET(
+        id = "candlelight_minuet",
+        displayName = "Candlelight Minuet",
+        subtitle = "Gentle classical parlour minuet",
+        webFileName = "music/music_game_05_candlelight_minuet.mp3"
+    ),
+    BRASS_LAMP_SWING(
+        id = "brass_lamp_swing",
+        displayName = "Brass Lamp Swing",
+        subtitle = "Upbeat club swing",
+        webFileName = "music/music_game_06_brass_lamp_swing.mp3"
+    );
+
+    companion object {
+        const val MENU_WEB_FILE = "music/music_menu_grand_overture.mp3"
+
+        val gameTracks: List<ParlorMusicTrack> = entries.filter { it.webFileName != null }
+
+        fun fromId(id: String): ParlorMusicTrack =
+            entries.find { it.id == id } ?: SHUFFLE
+    }
+}
+
+interface ParlorAudioEngine {
+    fun updateSettings(
+        sfxEnabled: Boolean,
+        musicEnabled: Boolean,
+        track: ParlorMusicTrack,
+        volume: Float
+    )
+
+    fun setMusicScene(scene: ParlorMusicScene, forceNewRandom: Boolean = false)
+
+    fun onForegroundChanged(inForeground: Boolean)
+
+    fun playSfx(sfx: ParlorSfx)
+
+    fun release()
+}
+
+class GameplayShuffleBag {
+    private var bag: MutableList<ParlorMusicTrack> = mutableListOf()
+    var lastTrack: ParlorMusicTrack? = null
+        private set
+
+    fun next(): ParlorMusicTrack {
+        if (bag.isEmpty()) {
+            bag = ParlorMusicTrack.gameTracks.shuffled().toMutableList()
+            if (bag.size > 1 && bag.first() == lastTrack) {
+                val first = bag.removeAt(0)
+                bag.add(first)
+            }
+        }
+        val next = bag.removeAt(0)
+        lastTrack = next
+        return next
+    }
+}
+
+/**
+ * Shared procedural tabletop sound effect synthesizer used by both Android (AudioTrack)
+ * and Web (Web Audio API).
+ */
+object ParlorSfxSynthesizer {
+    const val SAMPLE_RATE = 22050
+
+    fun synthesizeFloat(sfx: ParlorSfx): FloatArray {
+        val buf = when (sfx) {
+            ParlorSfx.WOOD_PLACE -> renderFloatBuffer(0.095f) { b ->
+                addWoodKnock(b, startSec = 0f, baseFreq = 250f, amp = 0.72f, decay = 38f)
+                addWoodKnock(b, startSec = 0.004f, baseFreq = 610f, amp = 0.34f, decay = 68f)
+            }
+            ParlorSfx.DISC_FLIP -> renderFloatBuffer(0.14f) { b ->
+                addWoodKnock(b, startSec = 0f, baseFreq = 390f, amp = 0.45f, decay = 55f)
+                addFeltNote(b, startSec = 0.025f, freq = 523.25f, duration = 0.09f, amp = 0.28f)
+                addFeltNote(b, startSec = 0.055f, freq = 659.25f, duration = 0.08f, amp = 0.24f)
+            }
+            ParlorSfx.DISC_DROP -> renderFloatBuffer(0.24f) { b ->
+                addWoodKnock(b, startSec = 0f, baseFreq = 210f, amp = 0.75f, decay = 36f)
+                addWoodKnock(b, startSec = 0.075f, baseFreq = 265f, amp = 0.46f, decay = 48f)
+                addWoodKnock(b, startSec = 0.135f, baseFreq = 320f, amp = 0.22f, decay = 62f)
+            }
+            ParlorSfx.STONE_SOW -> renderFloatBuffer(0.22f) { b ->
+                addGlassClink(b, startSec = 0f, freq = 1480f, amp = 0.38f)
+                addGlassClink(b, startSec = 0.055f, freq = 1660f, amp = 0.32f)
+                addGlassClink(b, startSec = 0.11f, freq = 1880f, amp = 0.28f)
+            }
+            ParlorSfx.DICE_ROLL -> renderFloatBuffer(0.36f) { b ->
+                addWoodKnock(b, startSec = 0.00f, baseFreq = 420f, amp = 0.48f, decay = 55f)
+                addWoodKnock(b, startSec = 0.038f, baseFreq = 560f, amp = 0.42f, decay = 62f)
+                addWoodKnock(b, startSec = 0.082f, baseFreq = 350f, amp = 0.52f, decay = 48f)
+                addWoodKnock(b, startSec = 0.130f, baseFreq = 490f, amp = 0.40f, decay = 56f)
+                addWoodKnock(b, startSec = 0.185f, baseFreq = 390f, amp = 0.32f, decay = 60f)
+                addWoodKnock(b, startSec = 0.245f, baseFreq = 460f, amp = 0.22f, decay = 70f)
+            }
+            ParlorSfx.CAPTURE -> renderFloatBuffer(0.18f) { b ->
+                addWoodKnock(b, startSec = 0f, baseFreq = 190f, amp = 0.75f, decay = 34f)
+                addWoodKnock(b, startSec = 0.045f, baseFreq = 330f, amp = 0.55f, decay = 42f)
+                addFeltNote(b, startSec = 0.05f, freq = 440f, duration = 0.11f, amp = 0.22f)
+            }
+            ParlorSfx.CROWN_OR_BONUS -> renderFloatBuffer(0.46f) { b ->
+                addFeltNote(b, 0.00f, 523.25f, 0.22f, 0.34f)
+                addFeltNote(b, 0.08f, 659.25f, 0.24f, 0.36f)
+                addFeltNote(b, 0.16f, 783.99f, 0.28f, 0.38f)
+                addFeltNote(b, 0.24f, 1046.50f, 0.22f, 0.34f)
+            }
+            ParlorSfx.HINT_CHIME -> renderFloatBuffer(0.32f) { b ->
+                addGlassClink(b, 0.00f, 987.77f, 0.28f)
+                addFeltNote(b, 0.06f, 1318.51f, 0.24f, 0.26f)
+            }
+            ParlorSfx.UNDO_TAP -> renderFloatBuffer(0.14f) { b ->
+                addWoodKnock(b, 0.00f, 340f, 0.42f, 50f)
+                addWoodKnock(b, 0.05f, 220f, 0.36f, 45f)
+            }
+            ParlorSfx.VICTORY_FANFARE -> renderFloatBuffer(1.05f) { b ->
+                addFeltNote(b, 0.00f, 349.23f, 0.24f, 0.34f)
+                addFeltNote(b, 0.12f, 440.00f, 0.24f, 0.36f)
+                addFeltNote(b, 0.24f, 523.25f, 0.28f, 0.38f)
+                addFeltNote(b, 0.36f, 698.46f, 0.64f, 0.42f)
+                addFeltNote(b, 0.36f, 523.25f, 0.64f, 0.26f)
+                addFeltNote(b, 0.36f, 440.00f, 0.64f, 0.22f)
+                addFeltNote(b, 0.36f, 174.61f, 0.64f, 0.26f)
+            }
+            ParlorSfx.DEFEAT_CADENCE -> renderFloatBuffer(0.85f) { b ->
+                addFeltNote(b, 0.00f, 440.00f, 0.26f, 0.30f)
+                addFeltNote(b, 0.18f, 392.00f, 0.26f, 0.28f)
+                addFeltNote(b, 0.36f, 349.23f, 0.46f, 0.32f)
+                addFeltNote(b, 0.36f, 293.66f, 0.46f, 0.24f)
+                addFeltNote(b, 0.36f, 220.00f, 0.46f, 0.22f)
+            }
+            ParlorSfx.DRAW_CADENCE -> renderFloatBuffer(0.55f) { b ->
+                addFeltNote(b, 0.00f, 392.00f, 0.26f, 0.30f)
+                addFeltNote(b, 0.16f, 440.00f, 0.36f, 0.30f)
+                addFeltNote(b, 0.16f, 329.63f, 0.36f, 0.22f)
+            }
+        }
+        for (i in buf.indices) {
+            buf[i] = tanh(buf[i].toDouble()).toFloat()
+        }
+        return buf
+    }
+
+    fun synthesizePcm16(sfx: ParlorSfx): ShortArray {
+        val shaped = synthesizeFloat(sfx)
+        val out = ShortArray(shaped.size)
+        for (i in shaped.indices) {
+            out[i] = (shaped[i] * Short.MAX_VALUE)
+                .toInt()
+                .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
+                .toShort()
+        }
+        return out
+    }
+
+    private fun renderFloatBuffer(durationSec: Float, block: (FloatArray) -> Unit): FloatArray {
+        val buf = FloatArray((durationSec * SAMPLE_RATE).toInt().coerceAtLeast(1))
+        block(buf)
+        return buf
+    }
+
+    private fun addWoodKnock(buf: FloatArray, startSec: Float, baseFreq: Float, amp: Float, decay: Float) {
+        val start = (startSec * SAMPLE_RATE).toInt()
+        val len = (0.11f * SAMPLE_RATE).toInt()
+        for (i in 0 until len) {
+            val idx = start + i
+            if (idx !in buf.indices) continue
+            val t = i.toFloat() / SAMPLE_RATE
+            val env = exp(-t * decay) * minOf(1f, t * 900f)
+            val freq = baseFreq * (1f + 0.35f * exp(-t * 95f))
+            val body = sin(2.0 * PI * freq * t) + 0.38 * sin(2.0 * PI * freq * 2.42 * t)
+            buf[idx] += (body * env * amp).toFloat()
+        }
+    }
+
+    private fun addGlassClink(buf: FloatArray, startSec: Float, freq: Float, amp: Float) {
+        val start = (startSec * SAMPLE_RATE).toInt()
+        val len = (0.10f * SAMPLE_RATE).toInt()
+        for (i in 0 until len) {
+            val idx = start + i
+            if (idx !in buf.indices) continue
+            val t = i.toFloat() / SAMPLE_RATE
+            val env = exp(-t * 42f) * minOf(1f, t * 1400f)
+            val tone = sin(2.0 * PI * freq * t) + 0.45 * sin(2.0 * PI * freq * 2.71 * t)
+            buf[idx] += (tone * env * amp).toFloat()
+        }
+    }
+
+    private fun addFeltNote(buf: FloatArray, startSec: Float, freq: Float, duration: Float, amp: Float) {
+        val start = (startSec * SAMPLE_RATE).toInt()
+        val len = ((duration + 0.08f) * SAMPLE_RATE).toInt()
+        for (i in 0 until len) {
+            val idx = start + i
+            if (idx !in buf.indices) continue
+            val t = i.toFloat() / SAMPLE_RATE
+            val attack = minOf(1f, t / 0.014f)
+            val release = if (t > duration) maxOf(0f, 1f - (t - duration) / 0.08f) else 1f
+            val decay = exp(-t * 2.8f)
+            val env = attack * release * decay
+            val wave = sin(2.0 * PI * freq * t) +
+                0.24 * sin(2.0 * PI * freq * 2.0 * t) * exp(-t * 4.5) +
+                0.08 * sin(2.0 * PI * freq * 3.0 * t) * exp(-t * 8.0)
+            buf[idx] += (wave * env * amp).toFloat()
+        }
+    }
+}
