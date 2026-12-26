@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
@@ -313,6 +314,7 @@ fun ReversiBoardView(
 ) {
     val tableFinish = LocalTableFinish.current
     val textMeasurer = rememberTextMeasurer()
+    val monoFont = JetBrainsMonoFont
     val legalMap = remember(state) {
         ReversiEngine.legalMoves(state).associate { it.pos to it.flipped.size }
     }
@@ -489,7 +491,8 @@ fun ReversiBoardView(
                                 text = "+$flips",
                                 center = center,
                                 color = WarmIvory,
-                                fontSizeSp = 10f
+                                fontSizeSp = 10f,
+                                fontFamily = monoFont
                             )
                         }
                     }
@@ -504,7 +507,8 @@ fun ReversiBoardView(
                         text = files[i].toString(),
                         center = Offset((i + 0.86f) * cell, size.height - 9f),
                         color = WarmIvory.copy(alpha = 0.55f),
-                        fontSizeSp = 8.5f
+                        fontSizeSp = 8.5f,
+                        fontFamily = monoFont
                     )
                 }
             }
@@ -810,7 +814,8 @@ internal fun DrawScope.drawCenteredLabel(
     center: Offset,
     color: Color,
     fontSizeSp: Float,
-    weight: FontWeight = FontWeight.Bold
+    weight: FontWeight = FontWeight.Bold,
+    fontFamily: FontFamily = FontFamily.Monospace
 ) {
     val result = textMeasurer.measure(
         text = text,
@@ -818,7 +823,7 @@ internal fun DrawScope.drawCenteredLabel(
             color = color,
             fontSize = fontSizeSp.sp,
             fontWeight = weight,
-            fontFamily = JetBrainsMonoFont
+            fontFamily = fontFamily
         )
     )
     drawText(

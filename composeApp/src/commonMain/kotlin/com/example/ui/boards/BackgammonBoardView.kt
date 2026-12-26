@@ -59,6 +59,7 @@ fun BackgammonBoardView(
 ) {
     val tableFinish = LocalTableFinish.current
     val textMeasurer = rememberTextMeasurer()
+    val monoFont = JetBrainsMonoFont
 
     // Dice tumble animation on each new roll
     var isRollingDice by remember { mutableStateOf(false) }
@@ -466,7 +467,8 @@ fun BackgammonBoardView(
                         text = "OFF",
                         center = Offset(trayLeft + trayW * 0.5f, if (isWhiteTurn) h * 0.75f else h * 0.25f),
                         color = WarmIvory,
-                        fontSizeSp = 9f
+                        fontSizeSp = 9f,
+                        fontFamily = monoFont
                     )
                 }
 
@@ -562,7 +564,8 @@ fun BackgammonBoardView(
                                 text = count.toString(),
                                 center = Offset(xCenter, cy),
                                 color = if (isWhiteStack) ParlorEspresso else WarmIvory,
-                                fontSizeSp = 9.5f
+                                fontSizeSp = 9.5f,
+                                fontFamily = monoFont
                             )
                         }
                     }
@@ -592,7 +595,8 @@ fun BackgammonBoardView(
                             text = targetMove.dieUsed.toString(),
                             center = Offset(xCenter, beaconY),
                             color = WarmIvory,
-                            fontSizeSp = 9.5f
+                            fontSizeSp = 9.5f,
+                            fontFamily = monoFont
                         )
                     }
                 }
@@ -615,7 +619,8 @@ fun BackgammonBoardView(
                                 text = state.whiteBar.toString(),
                                 center = Offset(barCenterX, cy),
                                 color = ParlorEspresso,
-                                fontSizeSp = 9.5f
+                                fontSizeSp = 9.5f,
+                                fontFamily = monoFont
                             )
                         }
                     }
@@ -636,7 +641,8 @@ fun BackgammonBoardView(
                                 text = state.crimsonBar.toString(),
                                 center = Offset(barCenterX, cy),
                                 color = WarmIvory,
-                                fontSizeSp = 9.5f
+                                fontSizeSp = 9.5f,
+                                fontFamily = monoFont
                             )
                         }
                     }

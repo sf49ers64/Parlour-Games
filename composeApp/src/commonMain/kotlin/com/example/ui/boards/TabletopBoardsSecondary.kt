@@ -41,6 +41,7 @@ fun ChessBoardView(
     val tableFinish = LocalTableFinish.current
     val textMeasurer = rememberTextMeasurer()
     val chessFont = ParlorSymbolsFont
+    val monoFont = JetBrainsMonoFont
     val legalTargets = remember(state.selected, state) {
         state.selected?.let { sel ->
             ChessEngine.legalMovesFrom(state, sel).map { it.to }.toSet()
@@ -208,7 +209,8 @@ fun ChessBoardView(
                                 text = (8 - r).toString(),
                                 center = Offset(8f, r * cell + 9f),
                                 color = coordColor,
-                                fontSizeSp = 8.5f
+                                fontSizeSp = 8.5f,
+                                fontFamily = monoFont
                             )
                         }
                         if (r == 7) {
@@ -217,7 +219,8 @@ fun ChessBoardView(
                                 text = files[c].toString(),
                                 center = Offset((c + 1) * cell - 8f, size.height - 8f),
                                 color = coordColor,
-                                fontSizeSp = 8.5f
+                                fontSizeSp = 8.5f,
+                                fontFamily = monoFont
                             )
                         }
                     }
