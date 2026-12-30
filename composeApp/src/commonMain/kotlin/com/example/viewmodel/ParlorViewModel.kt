@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.audio.ParlorAudioEngine
 import com.example.audio.ParlorMusicScene
-import com.example.audio.ParlorMusicTrack
 import com.example.audio.ParlorSfx
 import com.example.data.ParlorSettings
 import com.example.data.ParlorSettingsStore
@@ -113,7 +112,6 @@ class ParlorViewModel(
                 soundEngine.updateSettings(
                     sfxEnabled = settings.sfxEnabled,
                     musicEnabled = settings.musicEnabled,
-                    track = settings.musicTrack,
                     volume = settings.musicVolume
                 )
             }
@@ -180,10 +178,6 @@ class ParlorViewModel(
         viewModelScope.launch { preferencesRepository.setMusicEnabled(enabled) }
     }
 
-    fun setMusicTrack(track: ParlorMusicTrack) {
-        viewModelScope.launch { preferencesRepository.setMusicTrack(track) }
-    }
-
     fun setMusicVolume(volume: Float) {
         viewModelScope.launch { preferencesRepository.setMusicVolume(volume) }
     }
@@ -195,7 +189,6 @@ class ParlorViewModel(
         soundEngine.updateSettings(
             sfxEnabled = s.sfxEnabled,
             musicEnabled = s.musicEnabled,
-            track = s.musicTrack,
             volume = volume
         )
     }
@@ -241,7 +234,7 @@ class ParlorViewModel(
             "Pass the device between Player 1 and Player 2!"
         }
         soundEngine.playSfx(ParlorSfx.WOOD_PLACE)
-        soundEngine.setMusicScene(ParlorMusicScene.GAMEPLAY, forceNewRandom = true)
+        soundEngine.setScene(ParlorMusicScene.GAMEPLAY, pickFreshGameplayTrack = true)
         _uiState.update {
             it.copy(
                 activeBoard = initial,
@@ -265,7 +258,7 @@ class ParlorViewModel(
     fun exitToParlor() {
         aiJob?.cancel()
         hintJob?.cancel()
-        soundEngine.setMusicScene(ParlorMusicScene.MENU)
+        soundEngine.setScene(ParlorMusicScene.MAIN_MENU)
         _uiState.update {
             it.copy(
                 activeBoard = null,

@@ -1,6 +1,5 @@
 package com.example.data
 
-import com.example.audio.ParlorMusicTrack
 import com.example.model.PlayMode
 import com.example.model.RivalId
 import kotlinx.browser.window
@@ -18,7 +17,6 @@ class BrowserSettingsStore : ParlorSettingsStore {
         const val HAPTICS = "parlour_games_haptics_enabled"
         const val SFX_ENABLED = "parlour_games_sfx_enabled"
         const val MUSIC_ENABLED = "parlour_games_music_enabled"
-        const val MUSIC_TRACK = "parlour_games_music_track"
         const val MUSIC_VOLUME = "parlour_games_music_volume"
         const val SHOW_COORDINATES = "parlour_games_show_coordinates"
         const val SHOW_BANTER = "parlour_games_show_banter"
@@ -48,7 +46,6 @@ class BrowserSettingsStore : ParlorSettingsStore {
             hapticsEnabled = readString(Keys.HAPTICS)?.toBooleanStrictOrNull() ?: true,
             sfxEnabled = readString(Keys.SFX_ENABLED)?.toBooleanStrictOrNull() ?: true,
             musicEnabled = readString(Keys.MUSIC_ENABLED)?.toBooleanStrictOrNull() ?: true,
-            musicTrack = ParlorMusicTrack.fromId(readString(Keys.MUSIC_TRACK) ?: ParlorMusicTrack.SHUFFLE.id),
             musicVolume = readString(Keys.MUSIC_VOLUME)?.toFloatOrNull()?.coerceIn(0f, 1f) ?: 0.45f,
             showCoordinates = readString(Keys.SHOW_COORDINATES)?.toBooleanStrictOrNull() ?: true,
             showBanter = readString(Keys.SHOW_BANTER)?.toBooleanStrictOrNull() ?: true,
@@ -94,11 +91,6 @@ class BrowserSettingsStore : ParlorSettingsStore {
     override suspend fun setMusicEnabled(enabled: Boolean) {
         writeString(Keys.MUSIC_ENABLED, enabled.toString())
         _settings.update { it.copy(musicEnabled = enabled) }
-    }
-
-    override suspend fun setMusicTrack(track: ParlorMusicTrack) {
-        writeString(Keys.MUSIC_TRACK, track.id)
-        _settings.update { it.copy(musicTrack = track) }
     }
 
     override suspend fun setMusicVolume(volume: Float) {

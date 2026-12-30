@@ -8,7 +8,6 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.example.audio.ParlorMusicTrack
 import com.example.model.PlayMode
 import com.example.model.RivalId
 import kotlinx.coroutines.flow.Flow
@@ -26,7 +25,6 @@ class ParlorPreferencesRepository(private val context: Context) : ParlorSettings
         val HAPTICS = booleanPreferencesKey("haptics_enabled")
         val SFX_ENABLED = booleanPreferencesKey("sfx_enabled")
         val MUSIC_ENABLED = booleanPreferencesKey("music_enabled")
-        val MUSIC_TRACK = stringPreferencesKey("music_track")
         val MUSIC_VOLUME = floatPreferencesKey("music_volume")
         val SHOW_COORDINATES = booleanPreferencesKey("show_coordinates")
         val SHOW_BANTER = booleanPreferencesKey("show_banter")
@@ -47,7 +45,6 @@ class ParlorPreferencesRepository(private val context: Context) : ParlorSettings
             hapticsEnabled = prefs[Keys.HAPTICS] ?: true,
             sfxEnabled = prefs[Keys.SFX_ENABLED] ?: true,
             musicEnabled = prefs[Keys.MUSIC_ENABLED] ?: true,
-            musicTrack = ParlorMusicTrack.fromId(prefs[Keys.MUSIC_TRACK] ?: ParlorMusicTrack.SHUFFLE.id),
             musicVolume = prefs[Keys.MUSIC_VOLUME] ?: 0.45f,
             showCoordinates = prefs[Keys.SHOW_COORDINATES] ?: true,
             showBanter = prefs[Keys.SHOW_BANTER] ?: true,
@@ -88,10 +85,6 @@ class ParlorPreferencesRepository(private val context: Context) : ParlorSettings
 
     override suspend fun setMusicEnabled(enabled: Boolean) {
         context.parlorDataStore.edit { it[Keys.MUSIC_ENABLED] = enabled }
-    }
-
-    override suspend fun setMusicTrack(track: ParlorMusicTrack) {
-        context.parlorDataStore.edit { it[Keys.MUSIC_TRACK] = track.id }
     }
 
     override suspend fun setMusicVolume(volume: Float) {

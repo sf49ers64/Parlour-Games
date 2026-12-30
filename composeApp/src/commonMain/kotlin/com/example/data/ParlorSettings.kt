@@ -1,6 +1,5 @@
 package com.example.data
 
-import com.example.audio.ParlorMusicTrack
 import com.example.model.Difficulty
 import com.example.model.PlayMode
 import com.example.model.RivalId
@@ -15,7 +14,6 @@ data class ParlorSettings(
     val hapticsEnabled: Boolean = true,
     val sfxEnabled: Boolean = true,
     val musicEnabled: Boolean = true,
-    val musicTrack: ParlorMusicTrack = ParlorMusicTrack.SHUFFLE,
     val musicVolume: Float = 0.45f,
     val showCoordinates: Boolean = true,
     val showBanter: Boolean = true,
@@ -33,7 +31,6 @@ interface ParlorSettingsStore {
     suspend fun setHapticsEnabled(enabled: Boolean)
     suspend fun setSfxEnabled(enabled: Boolean)
     suspend fun setMusicEnabled(enabled: Boolean)
-    suspend fun setMusicTrack(track: ParlorMusicTrack)
     suspend fun setMusicVolume(volume: Float)
     suspend fun setShowCoordinates(enabled: Boolean)
     suspend fun setShowBanter(enabled: Boolean)

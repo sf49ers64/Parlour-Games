@@ -230,7 +230,6 @@ private fun ParlorTabBody(
                 onToggleCheckersForcedJumps = { viewModel.setCheckersForcedJumps(it) },
                 onToggleSfx = { viewModel.setSfxEnabled(it) },
                 onToggleMusic = { viewModel.setMusicEnabled(it) },
-                onSelectMusicTrack = { viewModel.setMusicTrack(it) },
                 onChangeMusicVolume = { viewModel.previewMusicVolume(it) },
                 onChangeMusicVolumeFinished = { viewModel.commitMusicVolume() },
                 onToggleCoordinates = { viewModel.setShowCoordinates(it) },

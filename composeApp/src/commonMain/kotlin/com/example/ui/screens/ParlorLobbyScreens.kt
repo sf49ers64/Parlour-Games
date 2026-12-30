@@ -39,7 +39,6 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.audio.ParlorMusicTrack
 import com.example.model.*
 import com.example.resources.Res
 import com.example.resources.choose_game_heading
@@ -655,7 +654,6 @@ fun TableSettingsScreen(
     onToggleCheckersForcedJumps: (Boolean) -> Unit = {},
     onToggleSfx: (Boolean) -> Unit,
     onToggleMusic: (Boolean) -> Unit,
-    onSelectMusicTrack: (ParlorMusicTrack) -> Unit,
     onChangeMusicVolume: (Float) -> Unit,
     onChangeMusicVolumeFinished: () -> Unit = {},
     onToggleCoordinates: (Boolean) -> Unit,
@@ -783,82 +781,40 @@ fun TableSettingsScreen(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     SettingsToggleRow(
                         title = "Parlour Background Music",
-                        subtitle = "Grand Parlour Overture in menus · 6 randomized tracks in games",
+                        subtitle = "Main menu overture · gameplay songs play in random order",
                         checked = settings.musicEnabled,
                         onCheckedChange = onToggleMusic,
                         tag = "toggle_music"
                     )
                     if (settings.musicEnabled) {
-                        Column(
+                        Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp, vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            FilterChip(
-                                selected = settings.musicTrack == ParlorMusicTrack.SHUFFLE,
-                                onClick = { onSelectMusicTrack(ParlorMusicTrack.SHUFFLE) },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .testTag("music_track_${ParlorMusicTrack.SHUFFLE.id}"),
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Shuffle,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                },
-                                label = { Text("Random Shuffle (All 6 In-Game Songs)") }
+                            Icon(
+                                imageVector = Icons.Rounded.VolumeDown,
+                                contentDescription = "Lower music volume",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
                             )
-                            ParlorMusicTrack.gameTracks.chunked(2).forEach { trackPair ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    trackPair.forEach { track ->
-                                        FilterChip(
-                                            selected = settings.musicTrack == track,
-                                            onClick = { onSelectMusicTrack(track) },
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .testTag("music_track_${track.id}"),
-                                            label = {
-                                                Text(
-                                                    text = track.displayName,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis
-                                                )
-                                            }
-                                        )
-                                    }
-                                }
-                            }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.VolumeDown,
-                                    contentDescription = "Lower music volume",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Slider(
-                                    value = settings.musicVolume,
-                                    onValueChange = onChangeMusicVolume,
-                                    onValueChangeFinished = onChangeMusicVolumeFinished,
-                                    valueRange = 0.1f..0.9f,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .testTag("music_volume_slider")
-                                )
-                                Icon(
-                                    imageVector = Icons.Rounded.VolumeUp,
-                                    contentDescription = "Raise music volume",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
+                            Slider(
+                                value = settings.musicVolume,
+                                onValueChange = onChangeMusicVolume,
+                                onValueChangeFinished = onChangeMusicVolumeFinished,
+                                valueRange = 0.1f..0.9f,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("music_volume_slider")
+                            )
+                            Icon(
+                                imageVector = Icons.Rounded.VolumeUp,
+                                contentDescription = "Raise music volume",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
+                            )
                         }
                     }
                 }
