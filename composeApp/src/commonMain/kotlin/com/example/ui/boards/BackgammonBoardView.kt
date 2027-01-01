@@ -658,15 +658,6 @@ private fun DrawScope.drawBackgammonChecker(
     isWhite: Boolean,
     isHighlighted: Boolean
 ) {
-    val mainColor = if (isWhite) PieceIvory else PieceObsidian
-    val darkEdge = if (isWhite) PieceIvoryShade else PieceObsidianEdge
-    val sheen = if (isWhite) Color.White else PieceObsidianSheen
-
-    drawCircle(
-        color = Color.Black.copy(alpha = 0.38f),
-        radius = radius * 1.03f,
-        center = Offset(center.x, center.y + radius * 0.14f)
-    )
     if (isHighlighted) {
         drawCircle(
             color = BrassGoldBright,
@@ -675,21 +666,10 @@ private fun DrawScope.drawBackgammonChecker(
             style = Stroke(width = 3.2f)
         )
     }
-    drawCircle(color = darkEdge, radius = radius, center = center)
-    drawCircle(
-        brush = Brush.radialGradient(
-            colors = listOf(sheen, mainColor, darkEdge),
-            center = Offset(center.x - radius * 0.25f, center.y - radius * 0.25f),
-            radius = radius * 1.35f
-        ),
-        radius = radius * 0.88f,
-        center = center
-    )
-    drawCircle(
-        color = (if (isWhite) Color(0xFF9C896C) else Color.White).copy(alpha = 0.24f),
-        radius = radius * 0.62f,
+    drawTurnedWoodDisc(
         center = center,
-        style = Stroke(width = 1.6f)
+        radius = radius,
+        palette = if (isWhite) TurnedWoodPalettes.Boxwood else TurnedWoodPalettes.SmokedEspresso
     )
 }
 
@@ -705,8 +685,8 @@ private fun DrawScope.drawBorneOffRack(
     if (count <= 0) return
     val slotH = (height / 16f).coerceAtLeast(3.5f)
     val chipH = (slotH * 0.78f).coerceAtLeast(2.5f)
-    val mainColor = if (isWhite) PieceIvory else PieceObsidian
-    val rimColor = if (isWhite) PieceIvoryShade else PieceObsidianHighlight
+    val mainColor = if (isWhite) TurnedWoodPalettes.Boxwood.faceMid else TurnedWoodPalettes.SmokedEspresso.faceMid
+    val rimColor = if (isWhite) TurnedWoodPalettes.Boxwood.edgeDark else TurnedWoodPalettes.SmokedEspresso.faceLight
 
     for (i in 0 until count.coerceAtMost(15)) {
         val y = if (fromTop) {

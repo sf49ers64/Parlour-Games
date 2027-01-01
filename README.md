@@ -82,6 +82,10 @@ The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` re
 
 Licensed under the [GNU General Public License v3.0](LICENSE).
 
+## What's new in 8.13
+
+- **Turned wood pieces.** Upgraded the playing pieces in Checkers, Four in a Row, Backgammon, and Reversi to a unified lathe-turned wood style (Boxwood, Smoked Espresso, Crimson, and Honey Gold) with carved concentric grooves, directional lamp-lit bevels, recessed slot shadows in Four in a Row, and stacked embossed-crown Kings in Checkers.
+
 ## What's new in 8.10
 
 - **Web version (WebAssembly).** Shared the game engines, rivals, soundtrack, and UI in a Compose Multiplatform `:composeApp` module targeting both Android and browser WebAssembly (`wasmJs`), with `localStorage` settings persistence, Web Audio sound effects, MP3 soundtrack playback, and automatic GitHub Pages deployment.

@@ -246,18 +246,6 @@ private fun DrawScope.drawCheckerDisc(
     alpha: Float = 1f,
     drawShadow: Boolean = true
 ) {
-    val mainColor = (if (piece.owner == CheckersOwner.RED) PieceCrimson else PieceObsidian).copy(alpha = alpha)
-    val darkEdge = (if (piece.owner == CheckersOwner.RED) PieceCrimsonDark else Color(0xFF0E0C0B)).copy(alpha = alpha)
-    val sheen = (if (piece.owner == CheckersOwner.RED) Color(0xFFE97070) else PieceObsidianHighlight).copy(alpha = alpha)
-
-    if (drawShadow) {
-        drawCircle(
-            color = Color.Black.copy(alpha = 0.4f * alpha),
-            radius = radius * 1.02f,
-            center = Offset(center.x, center.y + radius * 0.14f)
-        )
-    }
-
     if (isSelected || isMandatory) {
         drawCircle(
             color = (if (isSelected) BrassGoldBright else LegalMoveGlow).copy(alpha = alpha),
@@ -267,42 +255,14 @@ private fun DrawScope.drawCheckerDisc(
         )
     }
 
-    // Outer rim
-    drawCircle(color = darkEdge, radius = radius, center = center)
-    // Top face
-    drawCircle(
-        brush = Brush.radialGradient(
-            colors = listOf(sheen, mainColor, darkEdge),
-            center = Offset(center.x - radius * 0.28f, center.y - radius * 0.28f),
-            radius = radius * 1.3f
-        ),
-        radius = radius * 0.90f,
-        center = center
-    )
-    // Turned wood ridges
-    drawCircle(
-        color = Color.White.copy(alpha = 0.18f * alpha),
-        radius = radius * 0.68f,
+    drawTurnedWoodDisc(
         center = center,
-        style = Stroke(width = 2.2f)
+        radius = radius,
+        palette = if (piece.owner == CheckersOwner.RED) TurnedWoodPalettes.Crimson else TurnedWoodPalettes.SmokedEspresso,
+        alpha = alpha,
+        drawShadow = drawShadow,
+        isKing = piece.isKing
     )
-
-    if (piece.isKing) {
-        val cw = radius * 0.62f
-        val ch = radius * 0.44f
-        val path = Path().apply {
-            moveTo(center.x - cw * 0.55f, center.y + ch * 0.45f)
-            lineTo(center.x - cw * 0.65f, center.y - ch * 0.35f)
-            lineTo(center.x - cw * 0.20f, center.y + ch * 0.05f)
-            lineTo(center.x, center.y - ch * 0.55f)
-            lineTo(center.x + cw * 0.20f, center.y + ch * 0.05f)
-            lineTo(center.x + cw * 0.65f, center.y - ch * 0.35f)
-            lineTo(center.x + cw * 0.55f, center.y + ch * 0.45f)
-            close()
-        }
-        drawPath(path, color = BrassGoldBright.copy(alpha = alpha))
-        drawPath(path, color = BrassGoldDeep.copy(alpha = alpha), style = Stroke(width = 1.6f))
-    }
 }
 
 @Composable
@@ -523,22 +483,11 @@ private fun DrawScope.drawReversiDisc(
     highlightRing: Boolean,
     drawShadow: Boolean = true
 ) {
-    if (drawShadow) {
-        drawCircle(
-            color = Color.Black.copy(alpha = 0.38f),
-            radius = radius,
-            center = Offset(center.x, center.y + radius * 0.13f)
-        )
-    }
-    drawCircle(
-        brush = Brush.radialGradient(
-            colors = if (isDark) listOf(PieceObsidianHighlight, PieceObsidian, Color(0xFF0A0908))
-            else listOf(Color.White, PieceIvory, PieceIvoryShade),
-            center = Offset(center.x - radius * 0.3f, center.y - radius * 0.3f),
-            radius = radius * 1.4f
-        ),
+    drawTurnedWoodDisc(
+        center = center,
         radius = radius,
-        center = center
+        palette = if (isDark) TurnedWoodPalettes.SmokedEspresso else TurnedWoodPalettes.Boxwood,
+        drawShadow = drawShadow
     )
     if (highlightRing) {
         drawCircle(
@@ -790,21 +739,12 @@ private fun DrawScope.drawConnectDisc(
     radius: Float,
     isCrimson: Boolean
 ) {
-    drawCircle(
-        brush = Brush.radialGradient(
-            colors = if (isCrimson) listOf(Color(0xFFF07171), PieceCrimson, PieceCrimsonDark)
-            else listOf(Color(0xFFFFE699), PieceGold, PieceGoldDark),
-            center = Offset(center.x - radius * 0.25f, center.y - radius * 0.25f),
-            radius = radius * 1.35f
-        ),
-        radius = radius,
-        center = center
-    )
-    drawCircle(
-        color = Color.White.copy(alpha = 0.22f),
-        radius = radius * 0.70f,
+    drawTurnedWoodDisc(
         center = center,
-        style = Stroke(width = 2f)
+        radius = radius,
+        palette = if (isCrimson) TurnedWoodPalettes.Crimson else TurnedWoodPalettes.HoneyGold,
+        drawShadow = false,
+        inSlot = true
     )
 }
 
