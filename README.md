@@ -82,6 +82,10 @@ The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` re
 
 Licensed under the [GNU General Public License v3.0](LICENSE).
 
+## What's new in 8.14
+
+- **Turned Staunton Wood chess pieces.** Replaced the flat Unicode chess glyphs on the board and pawn promotion dialog with custom sculpted Boxwood and Smoked Espresso vector Staunton chessmen matching the rest of the parlour tabletop suite.
+
 ## What's new in 8.13
 
 - **Turned wood pieces.** Upgraded the playing pieces in Checkers, Four in a Row, Backgammon, and Reversi to a unified lathe-turned wood style (Boxwood, Smoked Espresso, Crimson, and Honey Gold) with carved concentric grooves, directional lamp-lit bevels, recessed slot shadows in Four in a Row, and stacked embossed-crown Kings in Checkers.

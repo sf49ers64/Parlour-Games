@@ -21,11 +21,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.engine.*
 import com.example.ui.theme.*
 
@@ -40,7 +37,6 @@ fun ChessBoardView(
 ) {
     val tableFinish = LocalTableFinish.current
     val textMeasurer = rememberTextMeasurer()
-    val chessFont = ParlorSymbolsFont
     val monoFont = JetBrainsMonoFont
     val legalTargets = remember(state.selected, state) {
         state.selected?.let { sel ->
@@ -141,63 +137,14 @@ fun ChessBoardView(
                         }
                     }
 
-                    // Piece glyph with layered classic embossed shadow for maximum clarity
+                    // Sculpted Turned Staunton Wood chess piece (Boxwood / Smoked Espresso)
                     if (piece != null) {
                         val center = Offset((c + 0.5f) * cell, (r + 0.5f) * cell)
-                        // Always use the solid chess glyph (symbolBlack) colored distinctly in Ivory or Obsidian
-                        val glyph = piece.type.symbolBlack
-                        val pieceFontSp = (cell / density * 0.68f).coerceIn(18f, 38f)
-
-                        // Soft drop shadow
-                        val shadowResult = textMeasurer.measure(
-                            text = glyph,
-                            style = TextStyle(
-                                color = Color.Black.copy(alpha = 0.45f),
-                                fontSize = pieceFontSp.sp,
-                                fontFamily = chessFont
-                            )
-                        )
-                        drawText(
-                            textLayoutResult = shadowResult,
-                            topLeft = Offset(
-                                center.x - shadowResult.size.width / 2f + 1.5f,
-                                center.y - shadowResult.size.height / 2f + 2.5f
-                            )
-                        )
-
-                        // Subtle rim contrast outline via offset pass for white pieces
-                        if (piece.color == ChessColor.WHITE) {
-                            val outlineResult = textMeasurer.measure(
-                                text = glyph,
-                                style = TextStyle(
-                                    color = Color(0xFF3A2414),
-                                    fontSize = (pieceFontSp + 1.4f).sp,
-                                    fontFamily = chessFont
-                                )
-                            )
-                            drawText(
-                                textLayoutResult = outlineResult,
-                                topLeft = Offset(
-                                    center.x - outlineResult.size.width / 2f,
-                                    center.y - outlineResult.size.height / 2f
-                                )
-                            )
-                        }
-
-                        val mainResult = textMeasurer.measure(
-                            text = glyph,
-                            style = TextStyle(
-                                color = if (piece.color == ChessColor.WHITE) PieceIvory else Color(0xFF1A1614),
-                                fontSize = pieceFontSp.sp,
-                                fontFamily = chessFont
-                            )
-                        )
-                        drawText(
-                            textLayoutResult = mainResult,
-                            topLeft = Offset(
-                                center.x - mainResult.size.width / 2f,
-                                center.y - mainResult.size.height / 2f
-                            )
+                        drawTurnedStauntonPiece(
+                            type = piece.type,
+                            isWhite = piece.color == ChessColor.WHITE,
+                            center = center,
+                            cellSize = cell
                         )
                     }
 
@@ -230,6 +177,7 @@ fun ChessBoardView(
     }
 
     if (state.pendingPromotion != null) {
+        val promotingWhite = state.turn == ChessColor.WHITE
         AlertDialog(
             onDismissRequest = onDismissPromotion,
             title = { Text("Promote Pawn", style = MaterialTheme.typography.headlineSmall) },
@@ -258,15 +206,18 @@ fun ChessBoardView(
                                 border = BorderStroke(1.dp, BrassGold)
                             ) {
                                 Column(
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    Text(
-                                        text = type.symbolBlack,
-                                        fontSize = 28.sp,
-                                        fontFamily = chessFont,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
+                                    Canvas(modifier = Modifier.size(42.dp)) {
+                                        drawTurnedStauntonPiece(
+                                            type = type,
+                                            isWhite = promotingWhite,
+                                            center = Offset(size.width / 2f, size.height / 2f),
+                                            cellSize = size.minDimension * 1.06f
+                                        )
+                                    }
                                     Text(label, style = MaterialTheme.typography.labelSmall)
                                 }
                             }
