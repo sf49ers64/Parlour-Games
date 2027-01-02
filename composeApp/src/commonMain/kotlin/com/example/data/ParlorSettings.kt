@@ -6,7 +6,6 @@ import com.example.model.RivalId
 import kotlinx.coroutines.flow.Flow
 
 data class ParlorSettings(
-    val darkParlorMode: Boolean = true,
     val tableFinishId: String = "emerald",
     val selectedRivalId: RivalId = RivalId.DUCHESS,
     val difficulty: Difficulty = Difficulty.CLUB,
@@ -23,7 +22,6 @@ data class ParlorSettings(
 
 interface ParlorSettingsStore {
     val settingsFlow: Flow<ParlorSettings>
-    suspend fun setDarkParlorMode(enabled: Boolean)
     suspend fun setTableFinish(finishId: String)
     suspend fun setSelectedRival(rival: RivalId)
     suspend fun setPlayMode(mode: PlayMode)

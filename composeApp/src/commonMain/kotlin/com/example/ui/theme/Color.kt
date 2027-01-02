@@ -29,20 +29,6 @@ val MutedBronze = Color(0xFF9E8D76)
 val BrassOutline = Color(0xFF5D4B3A)
 val BrassOutlineSubtle = Color(0xFF3E3126)
 
-// Sunlit Study (Light) Palette - Linen Parchment, Walnut, & Antique Gold
-val StudyParchment = Color(0xFFF6EFE1)
-val StudyCream = Color(0xFFFFFBF2)
-val StudySandSurface = Color(0xFFEDE2CE)
-val StudySandHigh = Color(0xFFE4D6BC)
-val StudyInk = Color(0xFF241A13)
-val StudyMutedInk = Color(0xFF5D4D40)
-val AntiqueGold = Color(0xFF8C6219)
-val AntiqueGoldContainer = Color(0xFFF5DFB0)
-val StudyEmerald = Color(0xFF1C5B3D)
-val StudyEmeraldContainer = Color(0xFFCDEBD9)
-val StudyCrimson = Color(0xFF9C2E2E)
-val StudyCrimsonContainer = Color(0xFFFAD8D8)
-
 // Classic Game Board Piece & Wood Accents
 val WoodFrameOuter = Color(0xFF3C2314)
 val WoodFrameInner = Color(0xFF5A3721)

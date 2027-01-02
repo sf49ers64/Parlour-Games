@@ -17,7 +17,6 @@ private val Context.parlorDataStore: DataStore<Preferences> by preferencesDataSt
 
 class ParlorPreferencesRepository(private val context: Context) : ParlorSettingsStore {
     private object Keys {
-        val DARK_PARLOR = booleanPreferencesKey("dark_parlor_mode")
         val TABLE_FINISH = stringPreferencesKey("table_finish_id")
         val SELECTED_RIVAL = stringPreferencesKey("selected_rival_id")
         val DIFFICULTY = stringPreferencesKey("difficulty")
@@ -34,7 +33,6 @@ class ParlorPreferencesRepository(private val context: Context) : ParlorSettings
     override val settingsFlow: Flow<ParlorSettings> = context.parlorDataStore.data.map { prefs ->
         val rival = RivalId.fromId(prefs[Keys.SELECTED_RIVAL] ?: RivalId.DUCHESS.id)
         ParlorSettings(
-            darkParlorMode = prefs[Keys.DARK_PARLOR] ?: true,
             tableFinishId = prefs[Keys.TABLE_FINISH] ?: "emerald",
             selectedRivalId = rival,
             // Each rival plays at one fixed level: Redbeard Novice, Evelyn Club, Barnaby Master.
@@ -50,10 +48,6 @@ class ParlorPreferencesRepository(private val context: Context) : ParlorSettings
             showBanter = prefs[Keys.SHOW_BANTER] ?: true,
             checkersForcedJumps = prefs[Keys.CHECKERS_FORCED_JUMPS] ?: true
         )
-    }
-
-    override suspend fun setDarkParlorMode(enabled: Boolean) {
-        context.parlorDataStore.edit { it[Keys.DARK_PARLOR] = enabled }
     }
 
     override suspend fun setTableFinish(finishId: String) {

@@ -648,7 +648,6 @@ fun RulebookContentCard(
 @Composable
 fun TableSettingsScreen(
     uiState: ParlorUiState,
-    onToggleDarkMode: (Boolean) -> Unit,
     onSelectFinish: (String) -> Unit,
     onToggleHaptics: (Boolean) -> Unit,
     onToggleCheckersForcedJumps: (Boolean) -> Unit = {},
@@ -674,7 +673,7 @@ fun TableSettingsScreen(
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = "Tailor the baize cloth, room lighting, and parlour table comforts.",
+                    text = "Tailor the baize cloth, audio, and parlour table comforts.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -828,14 +827,6 @@ fun TableSettingsScreen(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                    SettingsToggleRow(
-                        title = "Evening Parlour Lighting",
-                        subtitle = "Warm dark mahogany & brass lamp atmosphere",
-                        checked = settings.darkParlorMode,
-                        onCheckedChange = onToggleDarkMode,
-                        tag = "toggle_dark_parlor"
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     SettingsToggleRow(
                         title = "Tactile Piece Haptics",
                         subtitle = "Subtle wooden tap feedback on moves & captures",

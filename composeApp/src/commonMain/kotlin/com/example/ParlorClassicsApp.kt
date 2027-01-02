@@ -64,7 +64,6 @@ fun ParlorClassicsApp(
     val finish = AllTableFinishes.find { it.id == uiState.settings.tableFinishId } ?: EmeraldBaizeTable
 
     ParlorClassicsTheme(
-        darkTheme = uiState.settings.darkParlorMode,
         tableFinish = finish
     ) {
         Surface(
@@ -224,7 +223,6 @@ private fun ParlorTabBody(
             )
             ParlorTab.TABLE -> TableSettingsScreen(
                 uiState = uiState,
-                onToggleDarkMode = { viewModel.setDarkParlorMode(it) },
                 onSelectFinish = { viewModel.setTableFinish(it) },
                 onToggleHaptics = { viewModel.setHapticsEnabled(it) },
                 onToggleCheckersForcedJumps = { viewModel.setCheckersForcedJumps(it) },

@@ -135,10 +135,6 @@ class ParlorViewModel(
         _uiState.update { it.copy(selectedRulebookGame = game) }
     }
 
-    fun setDarkParlorMode(enabled: Boolean) {
-        viewModelScope.launch { preferencesRepository.setDarkParlorMode(enabled) }
-    }
-
     fun setTableFinish(finishId: String) {
         viewModelScope.launch { preferencesRepository.setTableFinish(finishId) }
     }

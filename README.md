@@ -27,7 +27,7 @@ Every game has its full rules built into the app.
 - **Three rivals, three levels.** Pick your opponent and you pick the difficulty: Capt. Redbeard plays at Novice, Lady Evelyn at Club and Prof. Barnaby at Master, each with a running commentary.
 - **Hints and undo.** Ask for a suggested move at any time, and take moves back.
 - **Original soundtrack.** Seven pieces, from the Grand Parlour Overture to Brass Lamp Swing. Shuffle them or pin a favourite.
-- **Make it yours.** Four table finishes (Emerald Baize, Crimson Velvet, Admiralty Navy, Walnut Study), Evening Parlour lighting, board coordinates, haptics, and separate music and sound-effect controls.
+- **Make it yours.** Four table finishes (Emerald Baize, Crimson Velvet, Admiralty Navy, Walnut Study), board coordinates, haptics, and separate music and sound-effect controls.
 - **No ads, no account, no internet needed.**
 
 ## Installing
@@ -81,6 +81,10 @@ The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` re
 ## License
 
 Licensed under the [GNU General Public License v3.0](LICENSE).
+
+## What's new in 8.17
+
+- **Removed Evening Parlour lighting toggle.** Locked the app to the warm mahogany and brass lamp parlour theme and removed the unused light theme and lighting toggle from Table Settings.
 
 ## What's new in 8.16
 

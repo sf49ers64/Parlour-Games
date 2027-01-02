@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.update
 
 class BrowserSettingsStore : ParlorSettingsStore {
     private object Keys {
-        const val DARK_PARLOR = "parlour_games_dark_parlor_mode"
         const val TABLE_FINISH = "parlour_games_table_finish_id"
         const val SELECTED_RIVAL = "parlour_games_selected_rival_id"
         const val PLAY_MODE = "parlour_games_play_mode"
@@ -36,7 +35,6 @@ class BrowserSettingsStore : ParlorSettingsStore {
     private fun loadInitial(): ParlorSettings {
         val rival = RivalId.fromId(readString(Keys.SELECTED_RIVAL) ?: RivalId.DUCHESS.id)
         return ParlorSettings(
-            darkParlorMode = readString(Keys.DARK_PARLOR)?.toBooleanStrictOrNull() ?: true,
             tableFinishId = readString(Keys.TABLE_FINISH) ?: "emerald",
             selectedRivalId = rival,
             difficulty = rival.defaultDifficulty,
@@ -51,11 +49,6 @@ class BrowserSettingsStore : ParlorSettingsStore {
             showBanter = readString(Keys.SHOW_BANTER)?.toBooleanStrictOrNull() ?: true,
             checkersForcedJumps = readString(Keys.CHECKERS_FORCED_JUMPS)?.toBooleanStrictOrNull() ?: true
         )
-    }
-
-    override suspend fun setDarkParlorMode(enabled: Boolean) {
-        writeString(Keys.DARK_PARLOR, enabled.toString())
-        _settings.update { it.copy(darkParlorMode = enabled) }
     }
 
     override suspend fun setTableFinish(finishId: String) {
