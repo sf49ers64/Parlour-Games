@@ -187,14 +187,15 @@ fun ActiveGameTableScreen(
                 )
                 .padding(innerPadding)
         ) {
+            val isYahtzee = activeBoard is ActiveBoardState.Yahtzee
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .navigationBarsPadding()
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                    .padding(horizontal = 14.dp, vertical = if (isYahtzee) 6.dp else 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(if (isYahtzee) 7.dp else 10.dp)
             ) {
                 if (settings.showBanter) {
                     RivalBanterPlaque(
@@ -349,7 +350,7 @@ fun ActiveGameTableScreen(
                     )
                 }
 
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(if (isYahtzee) 2.dp else 8.dp))
             }
         }
     }

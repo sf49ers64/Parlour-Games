@@ -82,6 +82,10 @@ The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` re
 
 Licensed under the [GNU General Public License v3.0](LICENSE).
 
+## What's new in 8.15
+
+- **No-scroll Yacht Dice scorecard.** Redesigned the Yacht Dice scorecard into a symmetrical two-column Upper / Lower layout with a tighter dice rolling tray so all 13 categories, the Upper Bonus tracker, and Grand Totals stay visible at once without vertical scrolling on mobile screens.
+
 ## What's new in 8.14
 
 - **Turned Staunton Wood chess pieces.** Replaced the flat Unicode chess glyphs on the board and pawn promotion dialog with custom sculpted Boxwood and Smoked Espresso vector Staunton chessmen matching the rest of the parlour tabletop suite.

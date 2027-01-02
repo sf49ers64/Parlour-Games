@@ -186,26 +186,26 @@ fun YahtzeeTableView(
             .fillMaxWidth()
             .widthIn(max = 540.dp)
             .testTag("yahtzee_table"),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         // Mahogany & Felt Dice Rolling Tray
         Surface(
-            shape = RoundedCornerShape(22.dp),
+            shape = RoundedCornerShape(20.dp),
             color = Color.Transparent,
-            border = BorderStroke(2.5.dp, tableFinish.brassTrim.copy(alpha = 0.8f)),
+            border = BorderStroke(2.2.dp, tableFinish.brassTrim.copy(alpha = 0.8f)),
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
+                .clip(RoundedCornerShape(20.dp))
                 .background(Brush.linearGradient(listOf(tableFinish.frameInner, tableFinish.frameOuter)))
-                .padding(8.dp)
+                .padding(6.dp)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(15.dp))
+                    .clip(RoundedCornerShape(14.dp))
                     .background(Brush.verticalGradient(listOf(tableFinish.feltTop, tableFinish.feltBottom)))
-                    .padding(horizontal = 12.dp, vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .padding(horizontal = 10.dp, vertical = 9.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // Round & rolls remaining header
@@ -221,7 +221,7 @@ fun YahtzeeTableView(
                         fontWeight = FontWeight.Bold
                     )
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
@@ -233,7 +233,7 @@ fun YahtzeeTableView(
                             val remaining = pip <= state.rollsLeft
                             Box(
                                 modifier = Modifier
-                                    .size(10.dp)
+                                    .size(9.dp)
                                     .clip(CircleShape)
                                     .background(if (remaining) BrassGoldBright else ParlorEspresso.copy(alpha = 0.65f))
                                     .border(1.dp, BrassGold.copy(alpha = 0.6f), CircleShape)
@@ -244,9 +244,7 @@ fun YahtzeeTableView(
 
                 // Five Tactile Ivory Dice
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 6.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     for (idx in 0 until 5) {
@@ -266,11 +264,12 @@ fun YahtzeeTableView(
                                 .clickable(enabled = canHold) { onToggleHold(idx) }
                                 .testTag("yahtzee_die_$idx"),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .widthIn(max = 56.dp)
                                     .aspectRatio(1f)
                                     .graphicsLayer {
                                         rotationZ = dieRotZ[idx].value
@@ -279,7 +278,7 @@ fun YahtzeeTableView(
                                         translationY = dieHopY[idx].value * density
                                         cameraDistance = 12f * density
                                     }
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .clip(RoundedCornerShape(11.dp))
                                     .border(
                                         width = when {
                                             isHeld -> 2.4.dp
@@ -291,7 +290,7 @@ fun YahtzeeTableView(
                                             isHintHold -> HintGlow
                                             else -> Color(0xFF4A3624)
                                         },
-                                        shape = RoundedCornerShape(12.dp)
+                                        shape = RoundedCornerShape(11.dp)
                                     )
                             ) {
                                 Canvas(modifier = Modifier.fillMaxSize()) {
@@ -310,10 +309,10 @@ fun YahtzeeTableView(
                                     else -> Color.Transparent
                                 },
                                 shape = RoundedCornerShape(50),
-                                modifier = Modifier.height(18.dp)
+                                modifier = Modifier.height(16.dp)
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 6.dp),
+                                    modifier = Modifier.padding(horizontal = 5.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(2.dp)
                                 ) {
@@ -322,12 +321,13 @@ fun YahtzeeTableView(
                                             imageVector = Icons.Rounded.Lock,
                                             contentDescription = "Held die",
                                             tint = ParlorEspresso,
-                                            modifier = Modifier.size(10.dp)
+                                            modifier = Modifier.size(9.dp)
                                         )
                                         Text(
                                             text = "HOLD",
                                             style = MaterialTheme.typography.labelSmall,
-                                            fontSize = 8.5.sp,
+                                            fontSize = 8.sp,
+                                            lineHeight = 10.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = ParlorEspresso
                                         )
@@ -335,7 +335,8 @@ fun YahtzeeTableView(
                                         Text(
                                             text = "KEEP",
                                             style = MaterialTheme.typography.labelSmall,
-                                            fontSize = 8.5.sp,
+                                            fontSize = 8.sp,
+                                            lineHeight = 10.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = HintGlow
                                         )
@@ -353,9 +354,10 @@ fun YahtzeeTableView(
                     enabled = canRoll,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 48.dp)
+                        .height(42.dp)
                         .testTag("yahtzee_roll_button"),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (highlightRollHint) HintGlow else BrassGold,
                         contentColor = ParlorEspresso,
@@ -366,9 +368,9 @@ fun YahtzeeTableView(
                     Icon(
                         imageVector = Icons.Rounded.Casino,
                         contentDescription = null,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(18.dp)
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(7.dp))
                     Text(
                         text = when {
                             isRollingDice -> "Rolling..."
@@ -376,16 +378,18 @@ fun YahtzeeTableView(
                             state.outcome != MatchOutcome.ONGOING -> "Match Complete"
                             state.rollsUsed == 0 -> "Roll Dice (3 Left)"
                             state.rollsLeft > 0 -> "Roll Unheld Dice (${state.rollsLeft} Left)"
-                            else -> "Choose a Scorecard Row Below"
+                            else -> "Choose a Scorecard Row"
                         },
                         style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
         }
 
-        // Vintage Two-Column Parlor Scorecard
+        // Vintage Two-Column Parlor Scorecard (Upper Left | Lower Right)
         YahtzeeScorecardPanel(
             state = state,
             p1Header = if (playMode == PlayMode.VS_RIVAL) "YOU" else "P1",
@@ -394,6 +398,22 @@ fun YahtzeeTableView(
             onSelectCategory = onSelectCategory
         )
     }
+}
+
+private fun YahtzeeCategory.compactLabel(): String = when (this) {
+    YahtzeeCategory.ONES -> "Ones"
+    YahtzeeCategory.TWOS -> "Twos"
+    YahtzeeCategory.THREES -> "Threes"
+    YahtzeeCategory.FOURS -> "Fours"
+    YahtzeeCategory.FIVES -> "Fives"
+    YahtzeeCategory.SIXES -> "Sixes"
+    YahtzeeCategory.THREE_OF_A_KIND -> "3 of a Kind"
+    YahtzeeCategory.FOUR_OF_A_KIND -> "4 of a Kind"
+    YahtzeeCategory.FULL_HOUSE -> "Full House"
+    YahtzeeCategory.SMALL_STRAIGHT -> "Sm. Str."
+    YahtzeeCategory.LARGE_STRAIGHT -> "Lg. Str."
+    YahtzeeCategory.YAHTZEE -> "Yacht"
+    YahtzeeCategory.CHANCE -> "Chance"
 }
 
 @Composable
@@ -406,130 +426,225 @@ private fun YahtzeeScorecardPanel(
 ) {
     val upperCategories = YahtzeeCategory.entries.filter { it.isUpper }
     val lowerCategories = YahtzeeCategory.entries.filter { !it.isUpper }
+    val rowCount = maxOf(upperCategories.size + 1, lowerCategories.size)
 
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(18.dp),
         color = ParlorMahogany.copy(alpha = 0.94f),
         border = BorderStroke(1.2.dp, BrassGold.copy(alpha = 0.5f)),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            // Scorecard Header
+        Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+            // Split Section Headers (UPPER | LOWER)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 6.dp),
+                    .height(IntrinsicSize.Min)
+                    .padding(bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "PARLOUR SCORECARD",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = BrassGoldBright,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1.7f)
+                ScorecardSectionHeader(
+                    title = "UPPER",
+                    p1Header = p1Header,
+                    p2Header = p2Header,
+                    turn = state.turn,
+                    modifier = Modifier.weight(1f)
                 )
-                Text(
-                    text = p1Header,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (state.turn == YahtzeePlayer.ONE) BrassGoldBright else WarmSand,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(0.65f)
-                )
-                Text(
-                    text = p2Header,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (state.turn == YahtzeePlayer.TWO) BrassGoldBright else WarmSand,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(0.65f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                ScorecardVerticalHairline()
+                ScorecardSectionHeader(
+                    title = "LOWER",
+                    p1Header = p1Header,
+                    p2Header = p2Header,
+                    turn = state.turn,
+                    modifier = Modifier.weight(1f)
                 )
             }
-
-            HorizontalDivider(color = BrassGold.copy(alpha = 0.35f))
-
-            // Upper Section Rows
-            upperCategories.forEach { cat ->
-                ScorecardCategoryRow(
-                    category = cat,
-                    state = state,
-                    canScore = canScore,
-                    onSelect = { onSelectCategory(cat) }
-                )
-            }
-
-            // Upper Bonus Summary Row
-            SummaryScoreRow(
-                label = "Upper Bonus (63+)",
-                p1Text = "${state.p1Card.upperSubtotal}/63" + if (state.p1Card.upperBonus > 0) " +35" else "",
-                p2Text = "${state.p2Card.upperSubtotal}/63" + if (state.p2Card.upperBonus > 0) " +35" else "",
-                accent = EmeraldBaizeLight
-            )
 
             HorizontalDivider(
                 color = BrassGold.copy(alpha = 0.35f),
-                modifier = Modifier.padding(vertical = 4.dp)
+                modifier = Modifier.padding(bottom = 2.dp)
             )
 
-            // Lower Section Rows
-            lowerCategories.forEach { cat ->
-                ScorecardCategoryRow(
-                    category = cat,
-                    state = state,
-                    canScore = canScore,
-                    onSelect = { onSelectCategory(cat) }
-                )
+            // Symmetrical 7-row paired grid: Upper (6 categories + Bonus 63+) | Lower (7 categories)
+            for (idx in 0 until rowCount) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        when {
+                            idx < upperCategories.size -> {
+                                val cat = upperCategories[idx]
+                                ScorecardCategoryRow(
+                                    category = cat,
+                                    state = state,
+                                    canScore = canScore,
+                                    onSelect = { onSelectCategory(cat) }
+                                )
+                            }
+                            idx == upperCategories.size -> {
+                                UpperBonusCompactRow(
+                                    p1Card = state.p1Card,
+                                    p2Card = state.p2Card
+                                )
+                            }
+                        }
+                    }
+
+                    ScorecardVerticalHairline()
+
+                    Box(modifier = Modifier.weight(1f)) {
+                        if (idx < lowerCategories.size) {
+                            val cat = lowerCategories[idx]
+                            ScorecardCategoryRow(
+                                category = cat,
+                                state = state,
+                                canScore = canScore,
+                                onSelect = { onSelectCategory(cat) }
+                            )
+                        }
+                    }
+                }
             }
 
             if (state.p1Card.yahtzeeBonuses > 0 || state.p2Card.yahtzeeBonuses > 0) {
-                SummaryScoreRow(
-                    label = "Yacht Bonus (+100)",
-                    p1Text = "+${state.p1Card.yahtzeeBonuses * 100}",
-                    p2Text = "+${state.p2Card.yahtzeeBonuses * 100}",
-                    accent = HintGlow
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 3.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(HintGlow.copy(alpha = 0.14f))
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "Yacht Bonus (+100)",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = 10.5.sp,
+                        color = HintGlow,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(
+                            text = "$p1Header +${state.p1Card.yahtzeeBonuses * 100}",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontSize = 10.5.sp,
+                            color = HintGlow,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "$p2Header +${state.p2Card.yahtzeeBonuses * 100}",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontSize = 10.5.sp,
+                            color = HintGlow,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
             }
 
             HorizontalDivider(
-                color = BrassGold.copy(alpha = 0.55f),
+                color = BrassGold.copy(alpha = 0.5f),
                 modifier = Modifier.padding(vertical = 4.dp)
             )
 
-            // Grand Total Row
+            // Compact Grand Total Footer
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(horizontal = 4.dp, vertical = 1.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
                     text = "GRAND TOTAL",
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.labelMedium,
                     color = BrassGoldBright,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1.7f)
+                    letterSpacing = 0.5.sp
                 )
-                Text(
-                    text = state.p1Card.grandTotal.toString(),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = WarmIvory,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(0.65f)
-                )
-                Text(
-                    text = state.p2Card.grandTotal.toString(),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = WarmIvory,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(0.65f)
-                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    GrandTotalBadge(
+                        header = p1Header,
+                        total = state.p1Card.grandTotal,
+                        isActive = state.turn == YahtzeePlayer.ONE
+                    )
+                    GrandTotalBadge(
+                        header = p2Header,
+                        total = state.p2Card.grandTotal,
+                        isActive = state.turn == YahtzeePlayer.TWO
+                    )
+                }
             }
         }
     }
+}
+
+@Composable
+private fun ScorecardSectionHeader(
+    title: String,
+    p1Header: String,
+    p2Header: String,
+    turn: YahtzeePlayer,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelSmall,
+            fontSize = 10.sp,
+            color = BrassGoldBright,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 0.6.sp,
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.weight(1.36f)
+        )
+        Text(
+            text = p1Header,
+            style = MaterialTheme.typography.labelSmall,
+            fontSize = 9.5.sp,
+            color = if (turn == YahtzeePlayer.ONE) BrassGoldBright else WarmSand,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(0.62f)
+        )
+        Text(
+            text = p2Header,
+            style = MaterialTheme.typography.labelSmall,
+            fontSize = 9.5.sp,
+            color = if (turn == YahtzeePlayer.TWO) BrassGoldBright else WarmSand,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(0.62f)
+        )
+    }
+}
+
+@Composable
+private fun ScorecardVerticalHairline() {
+    Box(
+        modifier = Modifier
+            .padding(horizontal = 4.dp)
+            .width(1.dp)
+            .fillMaxHeight()
+            .background(BrassGold.copy(alpha = 0.28f))
+    )
 }
 
 @Composable
@@ -551,8 +666,9 @@ private fun ScorecardCategoryRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 2.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .padding(vertical = 1.dp)
+            .heightIn(min = 32.dp)
+            .clip(RoundedCornerShape(8.dp))
             .background(
                 when {
                     isHinted -> HintGlow.copy(alpha = 0.24f)
@@ -562,36 +678,40 @@ private fun ScorecardCategoryRow(
                 }
             )
             .border(
-                width = if (isHinted) 1.5.dp else 0.dp,
+                width = if (isHinted) 1.4.dp else 0.dp,
                 color = if (isHinted) HintGlow else Color.Transparent,
-                shape = RoundedCornerShape(10.dp)
+                shape = RoundedCornerShape(8.dp)
             )
             .clickable(enabled = isAvailableForActive, onClick = onSelect)
-            .padding(horizontal = 8.dp, vertical = 7.dp)
+            .padding(horizontal = 4.dp, vertical = 3.dp)
             .testTag("yahtzee_cat_${category.name.lowercase()}"),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1.7f)) {
-            Text(
-                text = category.label,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (isAvailableForActive) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (isAvailableForActive) WarmIvory else WarmSand.copy(alpha = 0.78f)
-            )
-        }
+        Text(
+            text = category.compactLabel(),
+            style = MaterialTheme.typography.bodySmall,
+            fontSize = 11.5.sp,
+            lineHeight = 14.sp,
+            fontWeight = if (isAvailableForActive) FontWeight.SemiBold else FontWeight.Normal,
+            color = if (isAvailableForActive) WarmIvory else WarmSand.copy(alpha = 0.78f),
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1.36f)
+        )
 
         // Player 1 Cell
         ScoreCellText(
             fixedScore = p1Val,
             previewScore = if (state.turn == YahtzeePlayer.ONE) previewScore else null,
-            modifier = Modifier.weight(0.65f)
+            modifier = Modifier.weight(0.62f)
         )
 
         // Player 2 / Rival Cell
         ScoreCellText(
             fixedScore = p2Val,
             previewScore = if (state.turn == YahtzeePlayer.TWO) previewScore else null,
-            modifier = Modifier.weight(0.65f)
+            modifier = Modifier.weight(0.62f)
         )
     }
 }
@@ -607,15 +727,18 @@ private fun ScoreCellText(
             fixedScore != null -> {
                 Text(
                     text = fixedScore.toString(),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = WarmIvory
+                    color = WarmIvory,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
             previewScore != null -> {
                 Surface(
                     color = if (previewScore > 0) LegalMoveGlow.copy(alpha = 0.24f) else CrimsonContainer.copy(alpha = 0.65f),
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(6.dp),
                     border = BorderStroke(
                         1.dp,
                         if (previewScore > 0) LegalMoveGlow else CrimsonVelvet.copy(alpha = 0.65f)
@@ -624,9 +747,13 @@ private fun ScoreCellText(
                     Text(
                         text = if (previewScore > 0) "+$previewScore" else "0",
                         style = MaterialTheme.typography.labelSmall,
+                        fontSize = 10.sp,
+                        lineHeight = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = if (previewScore > 0) LegalMoveGlow else Color(0xFFFFB4AB),
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.5.dp)
                     )
                 }
             }
@@ -634,7 +761,10 @@ private fun ScoreCellText(
                 Text(
                     text = "—",
                     style = MaterialTheme.typography.bodySmall,
-                    color = WarmSand.copy(alpha = 0.35f)
+                    fontSize = 11.sp,
+                    color = WarmSand.copy(alpha = 0.35f),
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
@@ -642,39 +772,93 @@ private fun ScoreCellText(
 }
 
 @Composable
-private fun SummaryScoreRow(
-    label: String,
-    p1Text: String,
-    p2Text: String,
-    accent: Color
+private fun UpperBonusCompactRow(
+    p1Card: YahtzeeScorecard,
+    p2Card: YahtzeeScorecard
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 5.dp),
+            .padding(vertical = 1.dp)
+            .heightIn(min = 32.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(EmeraldBaizeDeep.copy(alpha = 0.28f))
+            .padding(horizontal = 4.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = label,
+            text = "Bonus 63+",
             style = MaterialTheme.typography.labelSmall,
-            color = accent,
+            fontSize = 10.5.sp,
+            color = EmeraldBaizeLight,
             fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.weight(1.7f)
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1.36f)
         )
-        Text(
-            text = p1Text,
-            style = MaterialTheme.typography.labelSmall,
-            color = accent,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.weight(0.65f)
+        UpperBonusCell(card = p1Card, modifier = Modifier.weight(0.62f))
+        UpperBonusCell(card = p2Card, modifier = Modifier.weight(0.62f))
+    }
+}
+
+@Composable
+private fun UpperBonusCell(
+    card: YahtzeeScorecard,
+    modifier: Modifier = Modifier
+) {
+    val earned = card.upperBonus > 0
+    Text(
+        text = if (earned) "+35" else "${card.upperSubtotal}/63",
+        style = MaterialTheme.typography.labelSmall,
+        fontSize = if (earned) 10.5.sp else 9.5.sp,
+        fontWeight = if (earned) FontWeight.Bold else FontWeight.Medium,
+        color = if (earned) LegalMoveGlow else EmeraldBaizeLight,
+        textAlign = TextAlign.Center,
+        maxLines = 1,
+        softWrap = false,
+        modifier = modifier
+    )
+}
+
+@Composable
+private fun GrandTotalBadge(
+    header: String,
+    total: Int,
+    isActive: Boolean
+) {
+    Surface(
+        shape = RoundedCornerShape(8.dp),
+        color = if (isActive) BrassGoldContainer.copy(alpha = 0.55f) else ParlorEspresso.copy(alpha = 0.5f),
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (isActive) BrassGold.copy(alpha = 0.8f) else BrassGold.copy(alpha = 0.22f)
         )
-        Text(
-            text = p2Text,
-            style = MaterialTheme.typography.labelSmall,
-            color = accent,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.weight(0.65f)
-        )
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Text(
+                text = header,
+                style = MaterialTheme.typography.labelSmall,
+                fontSize = 9.5.sp,
+                color = if (isActive) BrassGoldBright else WarmSand.copy(alpha = 0.78f),
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                softWrap = false
+            )
+            Text(
+                text = total.toString(),
+                style = MaterialTheme.typography.titleSmall,
+                fontSize = 13.5.sp,
+                color = WarmIvory,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                softWrap = false
+            )
+        }
     }
 }
 
