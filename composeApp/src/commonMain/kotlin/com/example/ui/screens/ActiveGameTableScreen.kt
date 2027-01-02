@@ -282,6 +282,15 @@ fun ActiveGameTableScreen(
                         onSelectCategory = { cat ->
                             triggerTapHaptic()
                             viewModel.onYahtzeeSelectCategory(cat)
+                        },
+                        outcomeBanner = {
+                            MatchOutcomeCard(
+                                outcome = activeBoard.outcome,
+                                playMode = settings.playMode,
+                                rival = settings.selectedRivalId,
+                                onRematch = { viewModel.restartActiveGame() },
+                                onExit = { viewModel.exitToParlor() }
+                            )
                         }
                     )
                     is ActiveBoardState.Chess -> ChessBoardView(
@@ -336,9 +345,9 @@ fun ActiveGameTableScreen(
                     }
                 }
 
-                // Match Outcome Celebratory Card
+                // Match Outcome Celebratory Card (Yacht Dice overlays this directly over its dice tray)
                 AnimatedVisibility(
-                    visible = activeBoard.outcome != MatchOutcome.ONGOING,
+                    visible = activeBoard.outcome != MatchOutcome.ONGOING && !isYahtzee,
                     enter = fadeIn() + slideInVertically { it / 2 }
                 ) {
                     MatchOutcomeCard(

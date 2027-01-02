@@ -1,11 +1,15 @@
 package com.example.ui.boards
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -57,6 +61,7 @@ fun YahtzeeTableView(
     onRoll: () -> Unit,
     onToggleHold: (Int) -> Unit,
     onSelectCategory: (YahtzeeCategory) -> Unit,
+    outcomeBanner: (@Composable () -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val tableFinish = LocalTableFinish.current
@@ -188,204 +193,231 @@ fun YahtzeeTableView(
             .testTag("yahtzee_table"),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // Mahogany & Felt Dice Rolling Tray
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = Color.Transparent,
-            border = BorderStroke(2.2.dp, tableFinish.brassTrim.copy(alpha = 0.8f)),
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .background(Brush.linearGradient(listOf(tableFinish.frameInner, tableFinish.frameOuter)))
-                .padding(6.dp)
+        // Mahogany & Felt Dice Rolling Tray (with end-of-match victory banner overlay)
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center
         ) {
-            Column(
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = Color.Transparent,
+                border = BorderStroke(2.2.dp, tableFinish.brassTrim.copy(alpha = 0.8f)),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Brush.verticalGradient(listOf(tableFinish.feltTop, tableFinish.feltBottom)))
-                    .padding(horizontal = 10.dp, vertical = 9.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Brush.linearGradient(listOf(tableFinish.frameInner, tableFinish.frameOuter)))
+                    .padding(6.dp)
             ) {
-                // Round & rolls remaining header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Brush.verticalGradient(listOf(tableFinish.feltTop, tableFinish.feltBottom)))
+                        .padding(horizontal = 10.dp, vertical = 9.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(
-                        text = "ROUND ${state.roundNumber} / 13",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = BrassGoldBright,
-                        fontWeight = FontWeight.Bold
-                    )
+                    // Round & rolls remaining header
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Rolls:",
+                            text = "ROUND ${state.roundNumber} / 13",
                             style = MaterialTheme.typography.labelSmall,
-                            color = WarmSand
+                            color = BrassGoldBright,
+                            fontWeight = FontWeight.Bold
                         )
-                        for (pip in 1..3) {
-                            val remaining = pip <= state.rollsLeft
-                            Box(
-                                modifier = Modifier
-                                    .size(9.dp)
-                                    .clip(CircleShape)
-                                    .background(if (remaining) BrassGoldBright else ParlorEspresso.copy(alpha = 0.65f))
-                                    .border(1.dp, BrassGold.copy(alpha = 0.6f), CircleShape)
-                            )
-                        }
-                    }
-                }
-
-                // Five Tactile Ivory Dice
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    for (idx in 0 until 5) {
-                        val value = displayedFaces[idx]
-                        val isHeld = state.held[idx] && state.rollsUsed > 0
-                        val isHintHold = !isRollingDice && state.hint?.holdIndices?.contains(idx) == true && state.hint.shouldRollAgain
-                        val scale by animateFloatAsState(
-                            targetValue = if (isHeld) 0.93f else 1f,
-                            animationSpec = spring(stiffness = 400f),
-                            label = "die_scale_$idx"
-                        )
-
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .scale(scale)
-                                .clickable(enabled = canHold) { onToggleHold(idx) }
-                                .testTag("yahtzee_die_$idx"),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .widthIn(max = 56.dp)
-                                    .aspectRatio(1f)
-                                    .graphicsLayer {
-                                        rotationZ = dieRotZ[idx].value
-                                        rotationX = dieRotX[idx].value
-                                        rotationY = dieRotY[idx].value
-                                        translationY = dieHopY[idx].value * density
-                                        cameraDistance = 12f * density
-                                    }
-                                    .clip(RoundedCornerShape(11.dp))
-                                    .border(
-                                        width = when {
-                                            isHeld -> 2.4.dp
-                                            isHintHold -> 2.2.dp
-                                            else -> 1.dp
-                                        },
-                                        color = when {
-                                            isHeld -> BrassGoldBright
-                                            isHintHold -> HintGlow
-                                            else -> Color(0xFF4A3624)
-                                        },
-                                        shape = RoundedCornerShape(11.dp)
-                                    )
-                            ) {
-                                Canvas(modifier = Modifier.fillMaxSize()) {
-                                    drawIvoryDie(
-                                        value = value,
-                                        isDimmed = state.rollsUsed == 0,
-                                        isHeld = isHeld
-                                    )
-                                }
+                            Text(
+                                text = "Rolls:",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = WarmSand
+                            )
+                            for (pip in 1..3) {
+                                val remaining = pip <= state.rollsLeft
+                                Box(
+                                    modifier = Modifier
+                                        .size(9.dp)
+                                        .clip(CircleShape)
+                                        .background(if (remaining) BrassGoldBright else ParlorEspresso.copy(alpha = 0.65f))
+                                        .border(1.dp, BrassGold.copy(alpha = 0.6f), CircleShape)
+                                )
                             }
+                        }
+                    }
 
-                            Surface(
-                                color = when {
-                                    isHeld -> BrassGold
-                                    isHintHold -> HintGlow.copy(alpha = 0.25f)
-                                    else -> Color.Transparent
-                                },
-                                shape = RoundedCornerShape(50),
-                                modifier = Modifier.height(16.dp)
+                    // Five Tactile Ivory Dice
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        for (idx in 0 until 5) {
+                            val value = displayedFaces[idx]
+                            val isHeld = state.held[idx] && state.rollsUsed > 0
+                            val isHintHold = !isRollingDice && state.hint?.holdIndices?.contains(idx) == true && state.hint.shouldRollAgain
+                            val scale by animateFloatAsState(
+                                targetValue = if (isHeld) 0.93f else 1f,
+                                animationSpec = spring(stiffness = 400f),
+                                label = "die_scale_$idx"
+                            )
+
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .scale(scale)
+                                    .clickable(enabled = canHold) { onToggleHold(idx) }
+                                    .testTag("yahtzee_die_$idx"),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(3.dp)
                             ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 5.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .widthIn(max = 56.dp)
+                                        .aspectRatio(1f)
+                                        .graphicsLayer {
+                                            rotationZ = dieRotZ[idx].value
+                                            rotationX = dieRotX[idx].value
+                                            rotationY = dieRotY[idx].value
+                                            translationY = dieHopY[idx].value * density
+                                            cameraDistance = 12f * density
+                                        }
+                                        .clip(RoundedCornerShape(11.dp))
+                                        .border(
+                                            width = when {
+                                                isHeld -> 2.4.dp
+                                                isHintHold -> 2.2.dp
+                                                else -> 1.dp
+                                            },
+                                            color = when {
+                                                isHeld -> BrassGoldBright
+                                                isHintHold -> HintGlow
+                                                else -> Color(0xFF4A3624)
+                                            },
+                                            shape = RoundedCornerShape(11.dp)
+                                        )
                                 ) {
-                                    if (isHeld) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Lock,
-                                            contentDescription = "Held die",
-                                            tint = ParlorEspresso,
-                                            modifier = Modifier.size(9.dp)
+                                    Canvas(modifier = Modifier.fillMaxSize()) {
+                                        drawIvoryDie(
+                                            value = value,
+                                            isDimmed = state.rollsUsed == 0,
+                                            isHeld = isHeld
                                         )
-                                        Text(
-                                            text = "HOLD",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontSize = 8.sp,
-                                            lineHeight = 10.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = ParlorEspresso
-                                        )
-                                    } else if (isHintHold) {
-                                        Text(
-                                            text = "KEEP",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontSize = 8.sp,
-                                            lineHeight = 10.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = HintGlow
-                                        )
+                                    }
+                                }
+
+                                Surface(
+                                    color = when {
+                                        isHeld -> BrassGold
+                                        isHintHold -> HintGlow.copy(alpha = 0.25f)
+                                        else -> Color.Transparent
+                                    },
+                                    shape = RoundedCornerShape(50),
+                                    modifier = Modifier.height(16.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 5.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                                    ) {
+                                        if (isHeld) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Lock,
+                                                contentDescription = "Held die",
+                                                tint = ParlorEspresso,
+                                                modifier = Modifier.size(9.dp)
+                                            )
+                                            Text(
+                                                text = "HOLD",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontSize = 8.sp,
+                                                lineHeight = 10.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = ParlorEspresso
+                                            )
+                                        } else if (isHintHold) {
+                                            Text(
+                                                text = "KEEP",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontSize = 8.sp,
+                                                lineHeight = 10.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = HintGlow
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
                     }
-                }
 
-                // Roll Dice Primary Brass Button
-                val highlightRollHint = state.hint?.shouldRollAgain == true
-                Button(
-                    onClick = onRoll,
-                    enabled = canRoll,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(42.dp)
-                        .testTag("yahtzee_roll_button"),
-                    shape = RoundedCornerShape(12.dp),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (highlightRollHint) HintGlow else BrassGold,
-                        contentColor = ParlorEspresso,
-                        disabledContainerColor = ParlorEspresso.copy(alpha = 0.55f),
-                        disabledContentColor = WarmSand.copy(alpha = 0.5f)
-                    )
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Casino,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(Modifier.width(7.dp))
-                    Text(
-                        text = when {
-                            isRollingDice -> "Rolling..."
-                            isRivalThinking -> "${rival.displayName} is rolling..."
-                            state.outcome != MatchOutcome.ONGOING -> "Match Complete"
-                            state.rollsUsed == 0 -> "Roll Dice (3 Left)"
-                            state.rollsLeft > 0 -> "Roll Unheld Dice (${state.rollsLeft} Left)"
-                            else -> "Choose a Scorecard Row"
-                        },
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    // Roll Dice Primary Brass Button
+                    val highlightRollHint = state.hint?.shouldRollAgain == true
+                    Button(
+                        onClick = onRoll,
+                        enabled = canRoll,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(42.dp)
+                            .testTag("yahtzee_roll_button"),
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (highlightRollHint) HintGlow else BrassGold,
+                            contentColor = ParlorEspresso,
+                            disabledContainerColor = ParlorEspresso.copy(alpha = 0.55f),
+                            disabledContentColor = WarmSand.copy(alpha = 0.5f)
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Casino,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(7.dp))
+                        Text(
+                            text = when {
+                                isRollingDice -> "Rolling..."
+                                isRivalThinking -> "${rival.displayName} is rolling..."
+                                state.outcome != MatchOutcome.ONGOING -> "Match Complete"
+                                state.rollsUsed == 0 -> "Roll Dice (3 Left)"
+                                state.rollsLeft > 0 -> "Roll Unheld Dice (${state.rollsLeft} Left)"
+                                else -> "Choose a Scorecard Row"
+                            },
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
+            }
+
+            AnimatedVisibility(
+                visible = state.outcome != MatchOutcome.ONGOING && outcomeBanner != null,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier.matchParentSize()
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(ParlorEspresso.copy(alpha = 0.76f))
+                )
+            }
+
+            AnimatedVisibility(
+                visible = state.outcome != MatchOutcome.ONGOING && outcomeBanner != null,
+                enter = fadeIn() + scaleIn(initialScale = 0.94f),
+                exit = fadeOut()
+            ) {
+                outcomeBanner?.invoke()
             }
         }
 
