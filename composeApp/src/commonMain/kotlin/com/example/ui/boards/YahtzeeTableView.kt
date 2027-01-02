@@ -1,6 +1,5 @@
 package com.example.ui.boards
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
@@ -398,7 +397,7 @@ fun YahtzeeTableView(
                 }
             }
 
-            AnimatedVisibility(
+            androidx.compose.animation.AnimatedVisibility(
                 visible = state.outcome != MatchOutcome.ONGOING && outcomeBanner != null,
                 enter = fadeIn(),
                 exit = fadeOut(),
@@ -412,7 +411,7 @@ fun YahtzeeTableView(
                 )
             }
 
-            AnimatedVisibility(
+            androidx.compose.animation.AnimatedVisibility(
                 visible = state.outcome != MatchOutcome.ONGOING && outcomeBanner != null,
                 enter = fadeIn() + scaleIn(initialScale = 0.94f),
                 exit = fadeOut()
